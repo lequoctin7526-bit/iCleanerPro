@@ -64,12 +64,13 @@ jobs:
         run: |
           DEVICE_NAME=$(xcrun simctl list devices available | grep -m 1 "iPhone" | sed -E 's/.*(iPhone [^()]+).*/\1/' | xargs)
           echo "Selected available iOS Simulator: ${DEVICE_NAME:-iPhone 16}"
+          set -o pipefail
           xcodebuild test \
             -project BoosterPro.xcodeproj \
             -scheme BoosterPro \
             -destination "platform=iOS Simulator,name=${DEVICE_NAME:-iPhone 16}" \
             CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_ALLOWED=YES > test.log 2>&1 || {
+            CODE_SIGNING_ALLOWED=YES 2>&1 | tee test.log || {
               echo "=== UNIT TESTS FAILED ==="
               echo "--- LAST 100 LINES OF TEST.LOG ---"
               tail -n 100 test.log
