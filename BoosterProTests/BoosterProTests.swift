@@ -851,11 +851,11 @@ final class BoosterProTests: XCTestCase {
         let exitService = AppExitOptimizerService.shared
         _ = exitService.cancelAllNonCriticalTasks()
 
-        let task1 = Task {
-            try? await Task.sleep(nanoseconds: 5_000_000_000)
+        let task1: Task<Void, Never> = Task {
+            _ = try? await Task.sleep(nanoseconds: 5_000_000_000)
         }
-        let task2 = Task {
-            try? await Task.sleep(nanoseconds: 5_000_000_000)
+        let task2: Task<Void, Never> = Task {
+            _ = try? await Task.sleep(nanoseconds: 5_000_000_000)
         }
 
         exitService.registerCancellableTask(id: "test_bg_task_1", task: task1)
