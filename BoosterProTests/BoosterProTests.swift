@@ -695,6 +695,307 @@ final class BoosterProTests: XCTestCase {
         _ = service.resetConfigurationToDefaults()
     }
 
+    // MARK: - App Launch & Exit Optimizer Acceptance Tests (14 Tests)
+
+    func testColdLaunchMeasurement() {
+        let service = AppLaunchOptimizerService.shared
+        service.clearLaunchHistory()
+        service.markProcessInit()
+        service.markFirstFrameRendered()
+
+        let record = service.recordMeasuredEvent(
+            type: .coldLaunch,
+            durationMs: 420.5,
+            firstFrameMs: 120.0,
+            dashboardReadyMs: 420.5,
+            usedCachedDashboard: false
+        )
+
+        XCTAssertEqual(record.eventType, .coldLaunch)
+        XCTAssertEqual(record.durationMs, 420.5, accuracy: 0.01)
+        XCTAssertEqual(service.currentColdLaunchMs ?? 0, 420.5, accuracy: 0.01)
+        XCTAssertEqual(service.currentFirstFrameMs ?? 0, 120.0, accuracy: 0.01)
+        XCTAssertFalse(record.usedCachedDashboard)
+    }
+
+    func testWarmLaunchMeasurement() {
+        let service = AppLaunchOptimizerService.shared
+        service.clearLaunchHistory()
+
+        let record = service.recordMeasuredEvent(
+            type: .warmLaunch,
+            durationMs: 185.0,
+            dashboardReadyMs: 185.0,
+            usedCachedDashboard: false
+        )
+
+        XCTAssertEqual(record.eventType, .warmLaunch)
+        XCTAssertEqual(service.currentWarmLaunchMs ?? 0, 185.0, accuracy: 0.01)
+        XCTAssertNotEqual(record.eventType, .coldLaunch)
+        XCTAssertNotEqual(record.eventType, .resume)
+    }
+
+    func testResumeStateRestoration() {
+        let service = AppLaunchOptimizerService.shared
+        var settings = AppLifecycleSettings.default
+        settings.enableSmartResume = true
+        service.saveSettings(settings)
+
+        service.updateSelectedTab("gameBooster", screenTitle: "Game Booster")
+        let restored = service.loadRestorableState()
+        XCTAssertEqual(restored.selectedTabRawValue, "gameBooster")
+        XCTAssertEqual(restored.lastActiveScreen, "Game Booster")
+
+        // Reset back to dashboard
+        service.updateSelectedTab("dashboard", screenTitle: "Tổng quan")
+    }
+
+    func testMainThreadResponsivenessMeasurement() async {
+        let service = AppLaunchOptimizerService.shared
+        let latencyMs = await service.measureMainThreadLatencyMs()
+
+        XCTAssertGreaterThanOrEqual(latencyMs, 0.0)
+        XCTAssertNotNil(service.lastMainThreadLatencyMs)
+    }
+
+    func testLazyLoadingConfigurationAndBehavior() {
+        let service = AppLaunchOptimizerService.shared
+        var settings = AppLifecycleSettings.default
+        settings.enableLaunchOptimization = true
+        settings.enableLazyLoading = true
+        service.saveSettings(settings)
+        XCTAssertTrue(service.shouldUseLazyLoading)
+        XCTAssertLessThan(service.recommendedSplashDelaySeconds, 1.0)
+
+        settings.enableLazyLoading = false
+        service.saveSettings(settings)
+        XCTAssertFalse(service.shouldUseLazyLoading)
+
+        _ = service.resetSettingsToDefaults()
+    }
+
+    func testDashboardCacheReuseOnSmartResume() {
+        let service = AppLaunchOptimizerService.shared
+        var settings = AppLifecycleSettings.default
+        settings.enableSmartResume = true
+        service.saveSettings(settings)
+
+        let fresh = DashboardCachedSnapshot(
+            totalStorageBytes: 128_000_000_000,
+            availableStorageBytes: 64_000_000_000,
+            importantAvailableBytes: 60_000_000_000,
+            appSandboxUsedBytes: 25_000_000,
+            appCacheBytes: 1_500_000,
+            junkBytes: 500_000,
+            optimizationScore: 0.92,
+            capturedAt: Date()
+        )
+        service.saveDashboardSnapshot(fresh)
+
+        let reused = service.validCachedDashboard(ttlSeconds: 60)
+        XCTAssertNotNil(reused)
+        XCTAssertEqual(reused?.optimizationScore ?? 0, 0.92, accuracy: 0.001)
+
+        // Expired snapshot should not be reused
+        let expired = DashboardCachedSnapshot(
+            totalStorageBytes: 128_000_000_000,
+            availableStorageBytes: 64_000_000_000,
+            importantAvailableBytes: 60_000_000_000,
+            appSandboxUsedBytes: 25_000_000,
+            appCacheBytes: 1_500_000,
+            junkBytes: 500_000,
+            optimizationScore: 0.92,
+            capturedAt: Date().addingTimeInterval(-300)
+        )
+        service.saveDashboardSnapshot(expired)
+        XCTAssertNil(service.validCachedDashboard(ttlSeconds: 60))
+
+        service.invalidateDashboardCache()
+    }
+
+    func testBackgroundTransitionPreservesUserData() async throws {
+        let exitService = AppExitOptimizerService.shared
+        let launchService = AppLaunchOptimizerService.shared
+
+        // Create a protected file in Documents to guarantee background cleanup never touches user documents
+        let docsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents")
+        try FileManager.default.createDirectory(at: docsDir, withIntermediateDirectories: true)
+        let protectedFile = docsDir.appendingPathComponent("boosterpro_user_doc_\(UUID().uuidString).txt")
+        try Data("user-data-must-survive".utf8).write(to: protectedFile)
+        defer { try? FileManager.default.removeItem(at: protectedFile) }
+
+        var settings = AppLifecycleSettings.default
+        settings.enableBackgroundCleanup = true
+        settings.preserveUserData = true
+        settings.clearTemporaryCacheOnBackground = false
+        launchService.saveSettings(settings)
+
+        let record = await exitService.handleTransitionToBackground(
+            selectedTabRawValue: "ram",
+            activeScreen: "RAM"
+        )
+
+        XCTAssertTrue(record.success)
+        XCTAssertTrue(record.userDataPreserved)
+        XCTAssertTrue(record.pausedAnimations)
+        XCTAssertEqual(record.clearedTempCacheBytes, 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: protectedFile.path))
+        XCTAssertEqual(launchService.loadRestorableState().selectedTabRawValue, "ram")
+
+        exitService.handleReturnToForeground()
+        launchService.updateSelectedTab("dashboard", screenTitle: "Tổng quan")
+    }
+
+    func testBackgroundTaskCancellation() {
+        let exitService = AppExitOptimizerService.shared
+        _ = exitService.cancelAllNonCriticalTasks()
+
+        let task1 = Task {
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+        }
+        let task2 = Task {
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+        }
+
+        exitService.registerCancellableTask(id: "test_bg_task_1", task: task1)
+        exitService.registerCancellableTask(id: "test_bg_task_2", task: task2)
+        XCTAssertGreaterThanOrEqual(exitService.pendingCancellableTaskCount, 2)
+
+        let cancelledCount = exitService.cancelAllNonCriticalTasks()
+        XCTAssertGreaterThanOrEqual(cancelledCount, 2)
+        XCTAssertEqual(exitService.pendingCancellableTaskCount, 0)
+        XCTAssertTrue(task1.isCancelled)
+        XCTAssertTrue(task2.isCancelled)
+    }
+
+    func testMemoryWarningHandlingReleasesRegenerableCacheOnly() throws {
+        let exitService = AppExitOptimizerService.shared
+
+        // Populate regenerable NSCache
+        if let cgImage = makeGradientCGImage(reverse: false) {
+            ImageCacheManager.shared.setImage(UIImage(cgImage: cgImage), forKey: "mem_warn_img")
+        }
+        XCTAssertNotNil(ImageCacheManager.shared.image(forKey: "mem_warn_img"))
+
+        // Protect a user document
+        let docsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents")
+        try FileManager.default.createDirectory(at: docsDir, withIntermediateDirectories: true)
+        let protectedFile = docsDir.appendingPathComponent("boosterpro_memwarn_doc_\(UUID().uuidString).txt")
+        try Data("important".utf8).write(to: protectedFile)
+        defer { try? FileManager.default.removeItem(at: protectedFile) }
+
+        let record = exitService.handleMemoryWarning()
+
+        XCTAssertTrue(record.success)
+        XCTAssertTrue(record.userDataPreserved)
+        XCTAssertNil(ImageCacheManager.shared.image(forKey: "mem_warn_img"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: protectedFile.path))
+    }
+
+    func testLifecycleSettingsPersistence() {
+        let service = AppLaunchOptimizerService.shared
+        var custom = AppLifecycleSettings.default
+        custom.enableLaunchOptimization = false
+        custom.enableSmartResume = false
+        custom.enableBackgroundCleanup = true
+        custom.enableImageCacheOptimization = true
+        custom.enableLazyLoading = false
+        custom.enablePerformanceMonitoring = false
+        custom.clearTemporaryCacheOnBackground = true
+        custom.preserveUserData = true
+        custom.reduceAnimations = true
+
+        service.saveSettings(custom)
+        let reloaded = service.loadSettings()
+
+        XCTAssertEqual(reloaded, custom)
+        XCTAssertEqual(ImageCacheManager.shared.currentTotalCostLimit, 24 * 1024 * 1024)
+
+        let defaults = service.resetSettingsToDefaults()
+        XCTAssertEqual(defaults, AppLifecycleSettings.default)
+        XCTAssertFalse(defaults.clearTemporaryCacheOnBackground)
+    }
+
+    func testQuickAppLauncherURLValidation() {
+        let launcher = QuickAppLauncherService.shared
+        let declared: Set<String> = ["fb", "itms-apps", "pubgmobile"]
+
+        let universal = launcher.validateURLString("https://maps.apple.com", declaredSchemes: declared)
+        XCTAssertTrue(universal.isLaunchable)
+        if case .validUniversalLink(let url) = universal {
+            XCTAssertEqual(url.host, "maps.apple.com")
+        } else {
+            XCTFail("Expected validUniversalLink")
+        }
+
+        let declaredScheme = launcher.validateURLString("itms-apps://apps.apple.com", declaredSchemes: declared)
+        XCTAssertTrue(declaredScheme.isLaunchable)
+        if case .validDeclaredScheme = declaredScheme {
+            // Expected
+        } else {
+            XCTFail("Expected validDeclaredScheme")
+        }
+    }
+
+    func testQuickAppLauncherUnsupportedURLScheme() {
+        let launcher = QuickAppLauncherService.shared
+        let declared: Set<String> = ["fb", "itms-apps"]
+
+        let jsScheme = launcher.validateURLString("javascript:alert(1)", declaredSchemes: declared)
+        XCTAssertFalse(jsScheme.isLaunchable)
+        XCTAssertEqual(jsScheme.status, .unsupportedScheme)
+
+        let privatePrefs = launcher.validateURLString("prefs:root=WIFI", declaredSchemes: declared)
+        XCTAssertFalse(privatePrefs.isLaunchable)
+        XCTAssertEqual(privatePrefs.status, .unsupportedScheme)
+
+        let undeclared = launcher.validateURLString("customapp://open", declaredSchemes: declared)
+        XCTAssertEqual(undeclared.status, .undeclaredScheme)
+    }
+
+    func testQuickAppLauncherInvalidURL() {
+        let launcher = QuickAppLauncherService.shared
+
+        let empty = launcher.validateURLString("   ")
+        XCTAssertFalse(empty.isLaunchable)
+        XCTAssertEqual(empty.status, .invalidURL)
+
+        let spaces = launcher.validateURLString("https://example.com/my app")
+        XCTAssertFalse(spaces.isLaunchable)
+        XCTAssertEqual(spaces.status, .invalidURL)
+
+        let missingHost = launcher.validateURLString("https://localhost")
+        XCTAssertFalse(missingHost.isLaunchable)
+        XCTAssertEqual(missingHost.status, .invalidURL)
+    }
+
+    func testPerformanceHistoryStatisticsCalculation() {
+        let service = AppLaunchOptimizerService.shared
+        service.clearLaunchHistory()
+
+        let emptyStats = service.computeHistoryStatistics()
+        XCTAssertFalse(emptyStats.hasEnoughData)
+        XCTAssertNil(emptyStats.averageMs)
+
+        _ = service.recordMeasuredEvent(type: .coldLaunch, durationMs: 500)
+        _ = service.recordMeasuredEvent(type: .warmLaunch, durationMs: 200)
+        _ = service.recordMeasuredEvent(type: .resume, durationMs: 50)
+
+        let stats = service.computeHistoryStatistics()
+        XCTAssertTrue(stats.hasEnoughData)
+        XCTAssertEqual(stats.totalCount, 3)
+        XCTAssertEqual(stats.averageMs ?? 0, 250.0, accuracy: 0.01)
+        XCTAssertEqual(stats.fastestMs ?? 0, 50.0, accuracy: 0.01)
+        XCTAssertEqual(stats.slowestMs ?? 0, 500.0, accuracy: 0.01)
+        XCTAssertEqual(stats.coldLaunchCount, 1)
+        XCTAssertEqual(stats.warmLaunchCount, 1)
+        XCTAssertEqual(stats.resumeCount, 1)
+
+        service.clearLaunchHistory()
+    }
+
     private func makeGradientCGImage(reverse: Bool) -> CGImage? {
         let width = 32
         let height = 32

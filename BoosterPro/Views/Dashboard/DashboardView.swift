@@ -6,6 +6,7 @@ struct DashboardView: View {
 
     @State private var showSmartScanSheet = false
     @State private var navigateToDeviceBooster = false
+    @State private var navigateToLaunchOptimizer = false
     @State private var showIntroSheet = false
     @State private var showAutoCleanSettingsSheet = false
     @State private var showPrivacySecuritySheet = false
@@ -13,9 +14,10 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
+                LazyVStack(spacing: 18) {
                     heroStatusCard
                     smartScanCTAButton
+                    appLaunchOptimizerBanner
                     autoCleanBanner
                     gameBoosterBanner
                     storageOverviewCard
@@ -59,7 +61,7 @@ struct DashboardView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        Task { await viewModel.refreshDashboard() }
+                        Task { await viewModel.refreshDashboard(force: true) }
                     } label: {
                         if viewModel.isRefreshing {
                             ProgressView()
@@ -71,10 +73,10 @@ struct DashboardView: View {
                 }
             }
             .refreshable {
-                await viewModel.refreshDashboard()
+                await viewModel.refreshDashboard(force: true)
             }
             .task {
-                await viewModel.refreshDashboard()
+                await viewModel.refreshDashboard(force: false)
             }
             .sheet(isPresented: $showIntroSheet) {
                 OnboardingIntroView {
@@ -88,12 +90,15 @@ struct DashboardView: View {
                 PrivacySecurityCenterView()
             }
             .sheet(isPresented: $showSmartScanSheet, onDismiss: {
-                Task { await viewModel.refreshDashboard() }
+                Task { await viewModel.refreshDashboard(force: true) }
             }) {
                 SmartScanView()
             }
             .navigationDestination(isPresented: $navigateToDeviceBooster) {
                 DeviceBoosterView()
+            }
+            .navigationDestination(isPresented: $navigateToLaunchOptimizer) {
+                AppLaunchOptimizerView(selectedTab: $selectedTab)
             }
         }
     }
@@ -275,6 +280,47 @@ struct DashboardView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    private var appLaunchOptimizerBanner: some View {
+        Button {
+            navigateToLaunchOptimizer = true
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "bolt.horizontal.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(GamingTheme.neonCyan)
+                    .frame(width: 44, height: 44)
+                    .background(GamingTheme.neonCyan.opacity(0.16))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text("App Launch & Exit Optimizer")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.primary)
+                        Text("HIỆU NĂNG")
+                            .font(.system(size: 9, weight: .black, design: .monospaced))
+                            .foregroundStyle(GamingTheme.neonCyan)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(GamingTheme.neonCyan.opacity(0.18))
+                            .clipShape(Capsule())
+                    }
+                    Text("Tối ưu khởi chạy, Smart Resume, Quick Launcher & Hướng dẫn đóng app")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .premiumCard(cornerRadius: 18, padding: 14)
+        }
+        .buttonStyle(.plain)
     }
 
     private var autoCleanBanner: some View {

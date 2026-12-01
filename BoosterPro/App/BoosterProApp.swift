@@ -7,11 +7,10 @@ struct BoosterProApp: App {
     @State private var isShowingSplash: Bool = true
 
     init() {
-        // Configure standard URLCache bounds for network operations within iOS memory limits.
-        URLCache.shared.memoryCapacity = 16 * 1024 * 1024
-        URLCache.shared.diskCapacity = 64 * 1024 * 1024
+        // Begin real Cold Launch timing and apply persisted launch optimization settings immediately.
+        AppLaunchOptimizerService.shared.markProcessInit()
 
-        // Register BGTaskScheduler tasks early during launch
+        // Register BGTaskScheduler tasks early during launch (required by Apple before launch completes).
         AutoCleanSchedulerService.shared.registerBackgroundTasks()
     }
 
@@ -20,14 +19,16 @@ struct BoosterProApp: App {
             ZStack {
                 if isShowingSplash {
                     AppSplashView {
-                        withAnimation(.easeInOut(duration: 0.35)) {
+                        let reduce = AppLaunchOptimizerService.shared.loadSettings().reduceAnimations
+                        withAnimation(reduce ? nil : .easeInOut(duration: 0.25)) {
                             isShowingSplash = false
                         }
                     }
                     .transition(.opacity)
                 } else if !hasCompletedOnboarding {
                     OnboardingIntroView {
-                        withAnimation(.easeInOut(duration: 0.35)) {
+                        let reduce = AppLaunchOptimizerService.shared.loadSettings().reduceAnimations
+                        withAnimation(reduce ? nil : .easeInOut(duration: 0.25)) {
                             hasCompletedOnboarding = true
                         }
                     }
@@ -37,8 +38,19 @@ struct BoosterProApp: App {
                         .transition(.opacity)
                 }
             }
-            .animation(.easeInOut(duration: 0.35), value: isShowingSplash)
-            .animation(.easeInOut(duration: 0.35), value: hasCompletedOnboarding)
+            .animation(
+                AppLaunchOptimizerService.shared.loadSettings().reduceAnimations ? nil : .easeInOut(duration: 0.25),
+                value: isShowingSplash
+            )
+            .animation(
+                AppLaunchOptimizerService.shared.loadSettings().reduceAnimations ? nil : .easeInOut(duration: 0.25),
+                value: hasCompletedOnboarding
+            )
+            .onAppear {
+                DispatchQueue.main.async {
+                    AppLaunchOptimizerService.shared.markFirstFrameRendered()
+                }
+            }
             .onChange(of: scenePhase) { phase in
                 handleScenePhaseChange(phase)
             }
@@ -48,11 +60,16 @@ struct BoosterProApp: App {
     private func handleScenePhaseChange(_ phase: ScenePhase) {
         switch phase {
         case .background:
+            Task {
+                _ = await AppExitOptimizerService.shared.handleTransitionToBackground()
+            }
             AutoCleanSchedulerService.shared.scheduleNextBackgroundTask()
         case .active:
+            AppLaunchOptimizerService.shared.handleSceneDidBecomeActive()
+            AppExitOptimizerService.shared.handleReturnToForeground()
             checkOnAppOpenTriggers()
         case .inactive:
-            break
+            AppExitOptimizerService.shared.handleWillResignActive()
         @unknown default:
             break
         }

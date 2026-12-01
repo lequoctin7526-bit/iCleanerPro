@@ -103,21 +103,30 @@ struct AppSplashView: View {
             .opacity(opacity)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.72)) {
+            let launchSettings = AppLaunchOptimizerService.shared.loadSettings()
+            let reduce = launchSettings.reduceAnimations
+
+            if reduce {
                 scaleEffect = 1.0
                 opacity = 1.0
+            } else {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) {
+                    scaleEffect = 1.0
+                    opacity = 1.0
+                }
+
+                withAnimation(.linear(duration: 3.0).repeatForever(autoreverses: false)) {
+                    ringRotation = 360
+                }
+
+                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                    ringPulse = 1.08
+                }
             }
 
-            withAnimation(.linear(duration: 3.0).repeatForever(autoreverses: false)) {
-                ringRotation = 360
-            }
-
-            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                ringPulse = 1.08
-            }
-
-            // Automatically transition to main app after 1.8s
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            // Use optimized splash delay so Dashboard renders quickly without blocking the user
+            let delay = AppLaunchOptimizerService.shared.recommendedSplashDelaySeconds
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 onFinished()
             }
         }

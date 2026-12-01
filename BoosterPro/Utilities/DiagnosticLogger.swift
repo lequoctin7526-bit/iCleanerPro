@@ -6,23 +6,62 @@ final class ImageCacheManager {
     static let shared = ImageCacheManager()
 
     private let cache = NSCache<NSString, UIImage>()
+    private let lock = NSLock()
+    private var trackedCosts: [String: Int] = [:]
 
     private init() {
         cache.countLimit = 300
         cache.totalCostLimit = 48 * 1024 * 1024
     }
 
+    var currentCountLimit: Int {
+        cache.countLimit
+    }
+
+    var currentTotalCostLimit: Int {
+        cache.totalCostLimit
+    }
+
+    var estimatedBytesUsed: Int64 {
+        lock.lock()
+        defer { lock.unlock() }
+        return trackedCosts.values.reduce(Int64(0)) { $0 + Int64($1) }
+    }
+
+    var cachedItemCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return trackedCosts.count
+    }
+
+    func configureLimits(countLimit: Int, totalCostLimit: Int) {
+        cache.countLimit = max(20, countLimit)
+        cache.totalCostLimit = max(4 * 1024 * 1024, totalCostLimit)
+    }
+
     func setImage(_ image: UIImage, forKey key: String) {
         let cost = image.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
         cache.setObject(image, forKey: key as NSString, cost: cost)
+        lock.lock()
+        trackedCosts[key] = cost
+        lock.unlock()
     }
 
     func image(forKey key: String) -> UIImage? {
-        cache.object(forKey: key as NSString)
+        let obj = cache.object(forKey: key as NSString)
+        if obj == nil {
+            lock.lock()
+            trackedCosts.removeValue(forKey: key)
+            lock.unlock()
+        }
+        return obj
     }
 
     func purgeAll() {
         cache.removeAllObjects()
+        lock.lock()
+        trackedCosts.removeAll()
+        lock.unlock()
     }
 }
 

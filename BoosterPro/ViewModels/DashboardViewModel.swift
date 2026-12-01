@@ -19,37 +19,107 @@ final class DashboardViewModel: ObservableObject {
     private let cacheService = CacheCleanerService()
     private let junkService = JunkCleanerService()
 
-    func refreshDashboard() async {
+    func refreshDashboard(force: Bool = false) async {
+        let launchOptimizer = AppLaunchOptimizerService.shared
+
+        // Smart Resume Optimization: reuse valid cached storage/cache/junk snapshot when not forcing full rescan.
+        if !force, let cached = launchOptimizer.validCachedDashboard() {
+            let ram = memoryService.captureSnapshot()
+            let cpu = deviceService.collectCPUMetrics()
+
+            self.storageInfo = DeviceStorageInfo(
+                totalBytes: cached.totalStorageBytes,
+                availableBytes: cached.availableStorageBytes,
+                importantAvailableBytes: cached.importantAvailableBytes,
+                opportunisticAvailableBytes: cached.availableStorageBytes,
+                appSandboxUsedBytes: cached.appSandboxUsedBytes,
+                timestamp: cached.capturedAt
+            )
+            self.ramSnapshot = ram
+            self.cpuMetrics = cpu
+            self.appCacheBytes = cached.appCacheBytes
+            self.junkBytes = cached.junkBytes
+            self.optimizationScore = cached.optimizationScore
+
+            let formatter = DateFormatter()
+            formatter.timeStyle = .medium
+            self.lastUpdatedText = "Tái sử dụng cache lúc \(formatter.string(from: cached.capturedAt))"
+
+            launchOptimizer.markDashboardReady(usedCachedSnapshot: true)
+            return
+        }
+
         isRefreshing = true
         errorMessage = nil
         defer { isRefreshing = false }
 
-        let storage = storageService.fetchDeviceStorageInfo()
-        let ram = memoryService.captureSnapshot()
+        let dataInitStart = CFAbsoluteTimeGetCurrent()
+
+        // Capture lightweight main-actor metrics immediately so UI stays responsive
         let cpu = deviceService.collectCPUMetrics()
-        let cachePartitions = cacheService.auditCachePartitions()
-        let junkItems = await junkService.scanSandboxJunk()
-
-        let cleanableCache = cachePartitions
-            .filter(\.isDeletable)
-            .reduce(Int64(0)) { $0 + $1.sizeBytes }
-        let totalJunk = junkItems.reduce(Int64(0)) { $0 + $1.sizeBytes }
-
-        self.storageInfo = storage
-        self.ramSnapshot = ram
+        let ram = memoryService.captureSnapshot()
         self.cpuMetrics = cpu
-        self.appCacheBytes = cleanableCache
-        self.junkBytes = totalJunk
-        self.optimizationScore = computeRealHealthScore(
+        self.ramSnapshot = ram
+
+        // Offload heavier disk/sandbox I/O off the Main Thread to prevent UI blocking during launch
+        let storageSvc = storageService
+        let cacheSvc = cacheService
+        let junkSvc = junkService
+
+        let backgroundScanTask = Task.detached(priority: .userInitiated) { () -> (DeviceStorageInfo, Int64, Int64) in
+            let storage = storageSvc.fetchDeviceStorageInfo()
+            let cachePartitions = cacheSvc.auditCachePartitions()
+            let junkItems = await junkSvc.scanSandboxJunk()
+            let cleanableCache = cachePartitions
+                .filter(\.isDeletable)
+                .reduce(Int64(0)) { $0 + $1.sizeBytes }
+            let totalJunk = junkItems.reduce(Int64(0)) { $0 + $1.sizeBytes }
+            return (storage, cleanableCache, totalJunk)
+        }
+
+        let monitorTask = Task {
+            _ = await backgroundScanTask.value
+        }
+        AppExitOptimizerService.shared.registerCancellableTask(id: "dashboard_refresh_scan", task: monitorTask)
+        let (storage, cleanableCache, totalJunk) = await backgroundScanTask.value
+        AppExitOptimizerService.shared.unregisterCancellableTask(id: "dashboard_refresh_scan")
+
+        guard !Task.isCancelled else { return }
+
+        let score = computeRealHealthScore(
             storage: storage,
             ram: ram,
             cpu: cpu,
             cleanableBytes: cleanableCache + totalJunk
         )
 
+        self.storageInfo = storage
+        self.appCacheBytes = cleanableCache
+        self.junkBytes = totalJunk
+        self.optimizationScore = score
+
+        let dataInitMs = max(0.1, (CFAbsoluteTimeGetCurrent() - dataInitStart) * 1000.0)
+        launchOptimizer.recordStartupBreakdown(dataInitMs: dataInitMs, assetLoadMs: 0)
+
+        let now = Date()
+        launchOptimizer.saveDashboardSnapshot(
+            DashboardCachedSnapshot(
+                totalStorageBytes: storage.totalBytes,
+                availableStorageBytes: storage.availableBytes,
+                importantAvailableBytes: storage.importantAvailableBytes,
+                appSandboxUsedBytes: storage.appSandboxUsedBytes,
+                appCacheBytes: cleanableCache,
+                junkBytes: totalJunk,
+                optimizationScore: score,
+                capturedAt: now
+            )
+        )
+
         let formatter = DateFormatter()
         formatter.timeStyle = .medium
-        self.lastUpdatedText = "Cập nhật lúc \(formatter.string(from: Date()))"
+        self.lastUpdatedText = "Cập nhật lúc \(formatter.string(from: now))"
+
+        launchOptimizer.markDashboardReady(usedCachedSnapshot: false)
     }
 
     /// Computes a transparent, real-metrics-backed health percentage (0.0 – 1.0).
