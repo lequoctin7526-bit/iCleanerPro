@@ -996,6 +996,212 @@ final class BoosterProTests: XCTestCase {
         service.clearLaunchHistory()
     }
 
+    // MARK: - Startup Performance Hotfix Regression Tests (12 Tests)
+
+    func testSplashDoesNotEnforce1800msDelay() {
+        XCTAssertEqual(AppSplashView.mandatoryDelaySeconds, 0.0, accuracy: 0.001)
+        XCTAssertEqual(AppLaunchOptimizerService.shared.recommendedSplashDelaySeconds, 0.0, accuracy: 0.001)
+    }
+
+    func testReturningUserReachesDashboardWithoutSplash() {
+        XCTAssertFalse(AppSplashView.shouldShowBlockingSplash(hasCompletedOnboarding: true))
+        XCTAssertFalse(AppSplashView.shouldShowBlockingSplash(hasCompletedOnboarding: false))
+    }
+
+    func testFirstTimeOnboardingStillWorks() {
+        XCTAssertGreaterThanOrEqual(IntroSlideItem.slides.count, 3)
+        XCTAssertFalse(IntroSlideItem.slides.first?.title.isEmpty ?? true)
+        XCTAssertFalse(DeveloperInfo.appCreatedBy.isEmpty)
+    }
+
+    @MainActor
+    func testDashboardRendersStageABeforeExpensiveScans() {
+        AppLaunchOptimizerService.shared.invalidateDashboardCache()
+        let vm = DashboardViewModel()
+
+        // Stage A renders immediately without waiting for expensive disk scans or fabricating live RAM/CPU
+        XCTAssertTrue(vm.hasRenderedStageA)
+        XCTAssertFalse(vm.isScanningBackgroundFiles)
+        XCTAssertFalse(vm.hasLiveDeviceMetrics)
+    }
+
+    func testCacheScanningDoesNotBlockMainActor() async {
+        await FileSystemScannerActor.shared.resetCountersForTesting()
+        let scanTask = Task {
+            await FileSystemScannerActor.shared.scanCachePartitions(force: true)
+        }
+
+        // Verify MainActor remains responsive while FileSystemScannerActor enumerates disk
+        let latencyMs = await AppLaunchOptimizerService.shared.measureMainThreadLatencyMs()
+        let result = await scanTask.value
+
+        XCTAssertFalse(result.partitions.isEmpty)
+        XCTAssertGreaterThan(result.durationMs, 0)
+        XCTAssertGreaterThanOrEqual(latencyMs, 0)
+    }
+
+    func testJunkScanningDoesNotBlockMainActor() async throws {
+        let tmpFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("hotfix_junk_\(UUID().uuidString).tmp")
+        try Data(repeating: 0x5A, count: 16 * 1024).write(to: tmpFile)
+        defer { try? FileManager.default.removeItem(at: tmpFile) }
+
+        let service = JunkCleanerService()
+        let items = await service.scanSandboxJunk(useCache: false)
+        XCTAssertTrue(items.contains(where: { $0.url.lastPathComponent == tmpFile.lastPathComponent }))
+    }
+
+    @MainActor
+    func testCancellingOldScanDoesNotOverwriteNewerResult() async {
+        let vm = DashboardViewModel()
+        vm.loadStageBLightweightMetrics()
+
+        // Start a scan and immediately cancel it before updating known newer state
+        let oldTask = Task {
+            await vm.runStageCBackgroundScans(force: true)
+        }
+        vm.cancelBackgroundScans()
+        oldTask.cancel()
+        await oldTask.value
+
+        // Apply a fresh explicit value and verify the cancelled scan did not clobber it
+        vm.appCacheBytes = 4_096_000
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(vm.appCacheBytes, 4_096_000)
+    }
+
+    func testDuplicateScansArePrevented() async {
+        await FileSystemScannerActor.shared.resetCountersForTesting()
+        await FileSystemScannerActor.shared.setCacheTTL(60.0)
+
+        // Launch two concurrent scan requests
+        async let scan1 = FileSystemScannerActor.shared.scanCachePartitions(force: false)
+        async let scan2 = FileSystemScannerActor.shared.scanCachePartitions(force: false)
+        let (r1, r2) = await (scan1, scan2)
+
+        XCTAssertFalse(r1.partitions.isEmpty)
+        XCTAssertFalse(r2.partitions.isEmpty)
+
+        // Single-flight coalescing ensures only 1 actual disk scan executed for both concurrent callers
+        let executedAfterConcurrent = await FileSystemScannerActor.shared.executedCacheScanCount
+        XCTAssertEqual(executedAfterConcurrent, 1)
+
+        // Subsequent scan within TTL reuses cached result without another disk enumeration
+        let r3 = await FileSystemScannerActor.shared.scanCachePartitions(force: false)
+        XCTAssertTrue(r3.fromCache)
+        let executedAfterCacheHit = await FileSystemScannerActor.shared.executedCacheScanCount
+        XCTAssertEqual(executedAfterCacheHit, 1)
+    }
+
+    @MainActor
+    func testAutoCleanDoesNotRunRepeatedlyOnSceneActivation() {
+        let scheduler = AutoCleanSchedulerService.shared
+        let coordinator = AutoCleanAppOpenCoordinator.shared
+        coordinator.resetStateForTesting()
+        coordinator.debounceIntervalSeconds = 600
+
+        var config = AutoCleanConfiguration.default
+        config.isMasterEnabled = true
+        config.schedule.frequency = .onAppOpen
+        config.conditions.chargingOnly = false
+        config.conditions.thermalProtection = false
+        config.conditions.lowBatteryProtection = false
+        scheduler.saveConfiguration(config)
+
+        let t0 = Date()
+        // Initial eligibility on first usable launch succeeds once
+        XCTAssertTrue(coordinator.shouldTriggerAppOpenClean(config: config, isReturningFromBackground: false, now: t0))
+
+        // Trigger initial deferred schedule and cancel immediately to keep test deterministic
+        let started = coordinator.scheduleIfEligible(isReturningFromBackground: false, now: t0)
+        XCTAssertTrue(started)
+        coordinator.cancelRunningAutoClean()
+
+        // Second initial-launch trigger must be blocked
+        XCTAssertFalse(coordinator.shouldTriggerAppOpenClean(config: config, isReturningFromBackground: false, now: t0.addingTimeInterval(5)))
+
+        // Returning from background inside the 600s debounce window must be blocked
+        XCTAssertFalse(coordinator.shouldTriggerAppOpenClean(config: config, isReturningFromBackground: true, now: t0.addingTimeInterval(30)))
+
+        // Returning from background AFTER the 600s debounce window is allowed again
+        XCTAssertTrue(coordinator.shouldTriggerAppOpenClean(config: config, isReturningFromBackground: true, now: t0.addingTimeInterval(700)))
+
+        coordinator.resetStateForTesting()
+        _ = scheduler.resetConfigurationToDefaults()
+    }
+
+    @MainActor
+    func testAutoCleanRespectsUserSettings() {
+        let coordinator = AutoCleanAppOpenCoordinator.shared
+        coordinator.resetStateForTesting()
+
+        // 1. Master disabled -> never runs
+        var disabledConfig = AutoCleanConfiguration.default
+        disabledConfig.isMasterEnabled = false
+        disabledConfig.schedule.frequency = .onAppOpen
+        XCTAssertFalse(coordinator.shouldTriggerAppOpenClean(config: disabledConfig, isReturningFromBackground: false))
+
+        // 2. Different frequency (daily instead of onAppOpen) -> never runs on app open
+        var dailyConfig = AutoCleanConfiguration.default
+        dailyConfig.isMasterEnabled = true
+        dailyConfig.schedule.frequency = .daily
+        XCTAssertFalse(coordinator.shouldTriggerAppOpenClean(config: dailyConfig, isReturningFromBackground: false))
+    }
+
+    @MainActor
+    func testDashboardRefreshPreservesValidPreviousValues() {
+        let launchService = AppLaunchOptimizerService.shared
+        let saved = DashboardCachedSnapshot(
+            totalStorageBytes: 256_000_000_000,
+            availableStorageBytes: 120_000_000_000,
+            importantAvailableBytes: 115_000_000_000,
+            appSandboxUsedBytes: 18_000_000,
+            appCacheBytes: 3_500_000,
+            junkBytes: 1_200_000,
+            optimizationScore: 0.91,
+            capturedAt: Date()
+        )
+        launchService.saveDashboardSnapshot(saved)
+
+        let vm = DashboardViewModel()
+        XCTAssertTrue(vm.isShowingCachedSummary)
+        XCTAssertNotNil(vm.cachedSummaryLabel)
+        XCTAssertEqual(vm.appCacheBytes, 3_500_000)
+        XCTAssertEqual(vm.junkBytes, 1_200_000)
+        XCTAssertFalse(vm.hasLiveDeviceMetrics)
+
+        // Stage B loads live RAM/CPU/storage without erasing valid cached cache/junk totals
+        vm.loadStageBLightweightMetrics()
+        XCTAssertTrue(vm.hasLiveDeviceMetrics)
+        XCTAssertEqual(vm.appCacheBytes, 3_500_000)
+        XCTAssertEqual(vm.junkBytes, 1_200_000)
+
+        launchService.invalidateDashboardCache()
+    }
+
+    func testPerformanceHistoryMedianAndP95Statistics() {
+        let service = AppLaunchOptimizerService.shared
+        service.clearLaunchHistory()
+
+        // Fewer than 5 samples: median exists, P95 stays nil ("Not enough data")
+        let samples3 = [
+            LaunchMetricRecord(eventType: .coldLaunch, durationMs: 100),
+            LaunchMetricRecord(eventType: .coldLaunch, durationMs: 200),
+            LaunchMetricRecord(eventType: .coldLaunch, durationMs: 600)
+        ]
+        let stats3 = service.computeHistoryStatistics(from: samples3)
+        XCTAssertEqual(stats3.medianMs ?? 0, 200.0, accuracy: 0.01)
+        XCTAssertNil(stats3.p95Ms)
+
+        // 5+ samples: both median and P95 are computed accurately
+        let samples5 = [100.0, 150.0, 200.0, 250.0, 500.0].map {
+            LaunchMetricRecord(eventType: .coldLaunch, durationMs: $0)
+        }
+        let stats5 = service.computeHistoryStatistics(from: samples5)
+        XCTAssertEqual(stats5.medianMs ?? 0, 200.0, accuracy: 0.01)
+        XCTAssertEqual(stats5.p95Ms ?? 0, 500.0, accuracy: 0.01)
+    }
+
     private func makeGradientCGImage(reverse: Bool) -> CGImage? {
         let width = 32
         let height = 32

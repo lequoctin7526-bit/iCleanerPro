@@ -18,67 +18,73 @@ final class JunkCleanerService: @unchecked Sendable {
         ["log", "trace", "crash"]
     }
 
-    func scanSandboxJunk() async -> [JunkItem] {
-        await Task.detached(priority: .userInitiated) { [self] in
-            var discovered: [JunkItem] = []
+    /// Non-blocking sandbox junk scan routed through FileSystemScannerActor (off MainActor).
+    /// Pass `useCache: true` for Dashboard/Tab reuse within the short TTL window; pass `false` for explicit fresh scans.
+    func scanSandboxJunk(useCache: Bool = false) async -> [JunkItem] {
+        let result = await FileSystemScannerActor.shared.scanSandboxJunk(force: !useCache)
+        return result.items
+    }
 
-            let libraryURL = fileManager.urls(for: .libraryDirectory, in: .userDomainMask).first
-            let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+    /// Internal synchronous scan executed exclusively by FileSystemScannerActor on a background executor.
+    func scanSandboxJunkSynchronously() -> [JunkItem] {
+        var discovered: [JunkItem] = []
 
-            // 1. Temporary Directory (tmp/)
+        let libraryURL = fileManager.urls(for: .libraryDirectory, in: .userDomainMask).first
+        let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+
+        // 1. Temporary Directory (tmp/)
+        discovered.append(
+            contentsOf: scanDirectory(
+                fileManager.temporaryDirectory,
+                defaultCategory: .temporaryFiles,
+                pathPrefix: "tmp"
+            )
+        )
+
+        // 2. Library/Caches
+        if !Task.isCancelled, let cachesURL = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first {
             discovered.append(
                 contentsOf: scanDirectory(
-                    fileManager.temporaryDirectory,
-                    defaultCategory: .temporaryFiles,
-                    pathPrefix: "tmp"
+                    cachesURL,
+                    defaultCategory: .orphanedCaches,
+                    pathPrefix: "Library/Caches"
+                )
+            )
+        }
+
+        // 3. Library/Logs
+        if !Task.isCancelled, let logsURL = libraryURL?.appendingPathComponent("Logs", isDirectory: true) {
+            discovered.append(
+                contentsOf: scanDirectory(
+                    logsURL,
+                    defaultCategory: .logFiles,
+                    pathPrefix: "Library/Logs"
+                )
+            )
+        }
+
+        // 4. Documents/Staging & Documents/Downloads
+        if !Task.isCancelled, let docsURL = documentsURL {
+            let stagingURL = docsURL.appendingPathComponent("Staging", isDirectory: true)
+            discovered.append(
+                contentsOf: scanDirectory(
+                    stagingURL,
+                    defaultCategory: .importStaging,
+                    pathPrefix: "Documents/Staging"
                 )
             )
 
-            // 2. Library/Caches
-            if let cachesURL = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first {
-                discovered.append(
-                    contentsOf: scanDirectory(
-                        cachesURL,
-                        defaultCategory: .orphanedCaches,
-                        pathPrefix: "Library/Caches"
-                    )
+            let downloadsURL = docsURL.appendingPathComponent("Downloads", isDirectory: true)
+            discovered.append(
+                contentsOf: scanDirectory(
+                    downloadsURL,
+                    defaultCategory: .largeSandboxFiles,
+                    pathPrefix: "Documents/Downloads"
                 )
-            }
+            )
+        }
 
-            // 3. Library/Logs
-            if let logsURL = libraryURL?.appendingPathComponent("Logs", isDirectory: true) {
-                discovered.append(
-                    contentsOf: scanDirectory(
-                        logsURL,
-                        defaultCategory: .logFiles,
-                        pathPrefix: "Library/Logs"
-                    )
-                )
-            }
-
-            // 4. Documents/Staging & Documents/Downloads
-            if let docsURL = documentsURL {
-                let stagingURL = docsURL.appendingPathComponent("Staging", isDirectory: true)
-                discovered.append(
-                    contentsOf: scanDirectory(
-                        stagingURL,
-                        defaultCategory: .importStaging,
-                        pathPrefix: "Documents/Staging"
-                    )
-                )
-
-                let downloadsURL = docsURL.appendingPathComponent("Downloads", isDirectory: true)
-                discovered.append(
-                    contentsOf: scanDirectory(
-                        downloadsURL,
-                        defaultCategory: .largeSandboxFiles,
-                        pathPrefix: "Documents/Downloads"
-                    )
-                )
-            }
-
-            return discovered.sorted { $0.sizeBytes > $1.sizeBytes }
-        }.value
+        return discovered.sorted { $0.sizeBytes > $1.sizeBytes }
     }
 
     private func scanDirectory(
@@ -185,8 +191,11 @@ final class JunkCleanerService: @unchecked Sendable {
             }
         }
 
+        // Invalidate shared scanner cache after deletion so post-cleanup state is strictly accurate
+        await FileSystemScannerActor.shared.invalidateAllScanCaches()
+
         // Re-scan remaining items to confirm real post-cleanup state
-        let remaining = await scanSandboxJunk()
+        let remaining = await scanSandboxJunk(useCache: false)
         let afterTotal = remaining.reduce(0) { $0 + $1.sizeBytes }
 
         await DiagnosticLogger.shared.log(

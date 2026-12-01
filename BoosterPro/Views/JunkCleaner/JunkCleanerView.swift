@@ -32,13 +32,13 @@ struct JunkCleanerView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            Task { await viewModel.scan() }
+                            Task { await viewModel.scan(force: true) }
                         } label: {
                             Label("Quét lại", systemImage: "arrow.clockwise")
                         }
                         Button {
                             viewModel.createSampleTempDiagnosticFile()
-                            Task { await viewModel.scan() }
+                            Task { await viewModel.scan(force: true) }
                         } label: {
                             Label("Tạo file tạm kiểm thử (512 KB)", systemImage: "doc.badge.plus")
                         }
@@ -66,8 +66,11 @@ struct JunkCleanerView: View {
             }
             .task {
                 if viewModel.phase == .idle {
-                    await viewModel.scan()
+                    await viewModel.scan(force: false)
                 }
+            }
+            .onDisappear {
+                viewModel.cancelActiveScan()
             }
         }
     }

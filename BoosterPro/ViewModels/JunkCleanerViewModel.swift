@@ -16,6 +16,8 @@ final class JunkCleanerViewModel: ObservableObject {
     @Published var showDeleteConfirmation = false
 
     private let junkService = JunkCleanerService()
+    private var scanTask: Task<Void, Never>?
+    private var scanGeneration: UInt64 = 0
 
     var filteredItems: [JunkItem] {
         if let filter = selectedCategoryFilter {
@@ -40,11 +42,30 @@ final class JunkCleanerViewModel: ObservableObject {
         !items.isEmpty && items.allSatisfy(\.isSelected)
     }
 
-    func scan() async {
+    func scan(force: Bool = false) async {
+        // Prevent duplicate concurrent scan unless explicitly forcing a fresh rescan
+        if phase == .scanningJunk && !force {
+            return
+        }
+        scanTask?.cancel()
+        scanGeneration &+= 1
+        let expectedGen = scanGeneration
         phase = .scanningJunk
-        let scanned = await junkService.scanSandboxJunk()
-        items = scanned
-        phase = .completed
+
+        let task = Task { [weak self] in
+            guard let self else { return }
+            let scanned = await self.junkService.scanSandboxJunk(useCache: !force)
+            guard !Task.isCancelled, self.scanGeneration == expectedGen else { return }
+            self.items = scanned
+            self.phase = .completed
+        }
+        scanTask = task
+        await task.value
+    }
+
+    func cancelActiveScan() {
+        scanTask?.cancel()
+        scanTask = nil
     }
 
     func toggleSelection(for id: UUID) {
@@ -64,7 +85,7 @@ final class JunkCleanerViewModel: ObservableObject {
         phase = .cleaning
         let summary = await junkService.cleanSelectedItems(items)
         lastSummary = summary
-        items = await junkService.scanSandboxJunk()
+        items = await junkService.scanSandboxJunk(useCache: false)
         phase = .cleaned
     }
 

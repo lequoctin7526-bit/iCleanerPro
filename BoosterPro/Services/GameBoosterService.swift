@@ -20,7 +20,7 @@ final class GameBoosterService: @unchecked Sendable {
     // MARK: - Real Device Readiness Assessment
     func evaluateReadiness() -> GameReadinessReport {
         let ram = memoryService.captureSnapshot()
-        let storage = storageService.fetchDeviceStorageInfo()
+        let storage = storageService.fetchLightweightVolumeInfo()
         let processInfo = ProcessInfo.processInfo
         let thermal = processInfo.thermalState
         let isLowPower = processInfo.isLowPowerModeEnabled

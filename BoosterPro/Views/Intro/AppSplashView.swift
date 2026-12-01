@@ -1,31 +1,29 @@
 import SwiftUI
 
-/// Animated splash reveal screen shown briefly on app launch.
+/// Lightweight, non-blocking branded entrance view for Booster Pro.
+/// Enforces ZERO mandatory startup timer delay, avoids infinite repeating animations on launch,
+/// and respects Accessibility Reduce Motion.
 struct AppSplashView: View {
+    /// Kept explicitly at 0 seconds so tests and callers verify there is no mandatory 1.8s delay.
+    static let mandatoryDelaySeconds: TimeInterval = 0.0
+
+    /// Returning users bypass the splash screen completely to reach the Dashboard immediately.
+    static func shouldShowBlockingSplash(hasCompletedOnboarding: Bool) -> Bool {
+        false
+    }
+
     let onFinished: () -> Void
 
-    @State private var scaleEffect: CGFloat = 0.75
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var opacity: Double = 0.0
-    @State private var ringRotation: Double = 0
-    @State private var ringPulse: CGFloat = 1.0
+    @State private var didComplete = false
 
     var body: some View {
         ZStack {
-            // Dark elegant background
             Color(red: 0.05, green: 0.06, blue: 0.10)
                 .ignoresSafeArea()
 
-            // Subtle glowing backdrop
-            RadialGradient(
-                colors: [AppTheme.primaryAccent.opacity(0.25), Color.clear],
-                center: .center,
-                startRadius: 20,
-                endRadius: 260
-            )
-            .ignoresSafeArea()
-
-            VStack(spacing: 24) {
-                // Branded logo with animated neon rings
+            VStack(spacing: 22) {
                 ZStack {
                     Circle()
                         .stroke(
@@ -33,11 +31,9 @@ struct AppSplashView: View {
                                 colors: [AppTheme.primaryAccent, AppTheme.secondaryAccent, GamingTheme.neonGreen, AppTheme.primaryAccent],
                                 center: .center
                             ),
-                            lineWidth: 3
+                            lineWidth: 2.5
                         )
-                        .frame(width: 130, height: 130)
-                        .rotationEffect(.degrees(ringRotation))
-                        .scaleEffect(ringPulse)
+                        .frame(width: 118, height: 118)
 
                     Circle()
                         .fill(
@@ -47,17 +43,16 @@ struct AppSplashView: View {
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(width: 104, height: 104)
-                        .shadow(color: AppTheme.primaryAccent.opacity(0.5), radius: 18, x: 0, y: 8)
+                        .frame(width: 96, height: 96)
 
                     Image(systemName: "sparkles.rectangle.stack.fill")
-                        .font(.system(size: 46, weight: .bold))
+                        .font(.system(size: 42, weight: .bold))
                         .foregroundStyle(.white)
                 }
 
                 VStack(spacing: 6) {
                     Text("Booster Pro")
-                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .font(.system(size: 30, weight: .black, design: .rounded))
                         .foregroundStyle(.white)
 
                     Text("DEVICE OPTIMIZER & GAME BOOSTER")
@@ -66,14 +61,20 @@ struct AppSplashView: View {
                         .tracking(1.5)
                 }
 
-                // Loading progress indicator
-                ProgressView()
-                    .tint(AppTheme.secondaryAccent)
-                    .scaleEffect(0.9)
-                    .padding(.top, 12)
+                Button {
+                    finishImmediately()
+                } label: {
+                    Text("Tiếp tục ngay")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 10)
+                        .background(GamingTheme.neonGradient)
+                        .clipShape(Capsule())
+                }
+                .padding(.top, 8)
             }
-            .scaleEffect(scaleEffect)
-            .opacity(opacity)
+            .opacity(reduceMotion ? 1.0 : opacity)
 
             // Creator Attribution & Facebook Link
             VStack {
@@ -100,35 +101,27 @@ struct AppSplashView: View {
                 }
                 .padding(.bottom, 28)
             }
-            .opacity(opacity)
+            .opacity(reduceMotion ? 1.0 : opacity)
         }
         .onAppear {
-            let launchSettings = AppLaunchOptimizerService.shared.loadSettings()
-            let reduce = launchSettings.reduceAnimations
-
-            if reduce {
-                scaleEffect = 1.0
+            if reduceMotion {
                 opacity = 1.0
             } else {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) {
-                    scaleEffect = 1.0
+                withAnimation(.easeOut(duration: 0.15)) {
                     opacity = 1.0
                 }
-
-                withAnimation(.linear(duration: 3.0).repeatForever(autoreverses: false)) {
-                    ringRotation = 360
-                }
-
-                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                    ringPulse = 1.08
-                }
             }
-
-            // Use optimized splash delay so Dashboard renders quickly without blocking the user
-            let delay = AppLaunchOptimizerService.shared.recommendedSplashDelaySeconds
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                onFinished()
+            // Complete immediately on the next runloop turn without any arbitrary blocking delay.
+            DispatchQueue.main.async {
+                finishImmediately()
             }
         }
+    }
+
+    private func finishImmediately() {
+        guard !didComplete else { return }
+        didComplete = true
+        AppLaunchOptimizerService.shared.markSplashCompleted()
+        onFinished()
     }
 }

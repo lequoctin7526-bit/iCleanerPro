@@ -3,12 +3,17 @@ import SwiftUI
 @main
 struct BoosterProApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
-    @State private var isShowingSplash: Bool = true
 
     init() {
         // Begin real Cold Launch timing and apply persisted launch optimization settings immediately.
         AppLaunchOptimizerService.shared.markProcessInit()
+
+        // Returning users bypass splash completely (0ms artificial wait).
+        if UserDefaults.standard.bool(forKey: "hasCompletedOnboarding") {
+            AppLaunchOptimizerService.shared.markSplashCompleted()
+        }
 
         // Register BGTaskScheduler tasks early during launch (required by Apple before launch completes).
         AutoCleanSchedulerService.shared.registerBackgroundTasks()
@@ -16,36 +21,18 @@ struct BoosterProApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                if isShowingSplash {
-                    AppSplashView {
-                        let reduce = AppLaunchOptimizerService.shared.loadSettings().reduceAnimations
-                        withAnimation(reduce ? nil : .easeInOut(duration: 0.25)) {
-                            isShowingSplash = false
-                        }
-                    }
-                    .transition(.opacity)
-                } else if !hasCompletedOnboarding {
+            Group {
+                if !hasCompletedOnboarding {
                     OnboardingIntroView {
-                        let reduce = AppLaunchOptimizerService.shared.loadSettings().reduceAnimations
-                        withAnimation(reduce ? nil : .easeInOut(duration: 0.25)) {
+                        let reduce = systemReduceMotion || AppLaunchOptimizerService.shared.loadSettings().reduceAnimations
+                        withAnimation(reduce ? nil : .easeInOut(duration: 0.2)) {
                             hasCompletedOnboarding = true
                         }
                     }
-                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 0.96))))
                 } else {
                     MainTabView()
-                        .transition(.opacity)
                 }
             }
-            .animation(
-                AppLaunchOptimizerService.shared.loadSettings().reduceAnimations ? nil : .easeInOut(duration: 0.25),
-                value: isShowingSplash
-            )
-            .animation(
-                AppLaunchOptimizerService.shared.loadSettings().reduceAnimations ? nil : .easeInOut(duration: 0.25),
-                value: hasCompletedOnboarding
-            )
             .onAppear {
                 DispatchQueue.main.async {
                     AppLaunchOptimizerService.shared.markFirstFrameRendered()
@@ -60,6 +47,7 @@ struct BoosterProApp: App {
     private func handleScenePhaseChange(_ phase: ScenePhase) {
         switch phase {
         case .background:
+            AutoCleanAppOpenCoordinator.shared.markEnteredBackground()
             Task {
                 _ = await AppExitOptimizerService.shared.handleTransitionToBackground()
             }
@@ -67,25 +55,12 @@ struct BoosterProApp: App {
         case .active:
             AppLaunchOptimizerService.shared.handleSceneDidBecomeActive()
             AppExitOptimizerService.shared.handleReturnToForeground()
-            checkOnAppOpenTriggers()
+            // Deferred & debounced: never runs before first Dashboard frame and never loops on every .active flicker.
+            AutoCleanAppOpenCoordinator.shared.handleSceneDidBecomeActive()
         case .inactive:
             AppExitOptimizerService.shared.handleWillResignActive()
         @unknown default:
             break
-        }
-    }
-
-    private func checkOnAppOpenTriggers() {
-        let config = AutoCleanSchedulerService.shared.loadConfiguration()
-        guard config.isMasterEnabled else { return }
-
-        if config.schedule.frequency == .onAppOpen {
-            Task {
-                _ = await AutoCleanSchedulerService.shared.executeClean(
-                    trigger: "Khi mở ứng dụng (On App Open)",
-                    isBackground: false
-                )
-            }
         }
     }
 }

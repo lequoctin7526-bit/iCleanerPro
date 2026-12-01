@@ -31,6 +31,8 @@ final class CacheCleanerViewModel: ObservableObject {
     @Published var selectedFilter: CacheFilterOption = .all
 
     private let cacheService = CacheCleanerService()
+    private var scanTask: Task<Void, Never>?
+    private var scanGeneration: UInt64 = 0
 
     init() {
         self.cacheHistory = cacheService.loadHistory()
@@ -92,31 +94,39 @@ final class CacheCleanerViewModel: ObservableObject {
     }
 
     // MARK: - Actions: Scanning
-    func scanCaches() {
-        guard !isScanning else { return }
+    func scanCaches(force: Bool = false) {
+        if isScanning && !force { return }
+        scanTask?.cancel()
+        scanGeneration &+= 1
+        let expectedGen = scanGeneration
+
         isScanning = true
         phase = .scanningCache
-        scanProgress = 0.1
+        scanProgress = 0.2
 
-        Task {
-            // Simulated micro-stage progress for smooth cyberpunk radar animation
-            try? await Task.sleep(nanoseconds: 120_000_000)
-            scanProgress = 0.45
-            try? await Task.sleep(nanoseconds: 120_000_000)
-            scanProgress = 0.85
+        scanTask = Task { [weak self] in
+            guard let self else { return }
+            let scanned = await self.cacheService.auditCachePartitionsAsync(force: force)
+            guard !Task.isCancelled, self.scanGeneration == expectedGen else { return }
 
-            let scanned = cacheService.scanAllCacheCategories()
             self.partitions = scanned
+            self.scanProgress = 0.75
 
-            // Also load webview records asynchronously
-            let records = await cacheService.fetchWebViewRecords()
+            let records = await self.cacheService.fetchWebViewRecords()
+            guard !Task.isCancelled, self.scanGeneration == expectedGen else { return }
+
             self.webViewRecords = records
-
-            self.cacheHistory = cacheService.loadHistory()
-            scanProgress = 1.0
-            phase = .completed
-            isScanning = false
+            self.cacheHistory = self.cacheService.loadHistory()
+            self.scanProgress = 1.0
+            self.phase = .completed
+            self.isScanning = false
         }
+    }
+
+    func cancelActiveScan() {
+        scanTask?.cancel()
+        scanTask = nil
+        isScanning = false
     }
 
     func togglePartition(id: UUID) {
@@ -152,8 +162,8 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.cleanSelectedCaches(partitions)
         self.lastResult = result
 
-        // Refresh state
-        self.partitions = cacheService.scanAllCacheCategories()
+        // Refresh state off MainActor with forced post-cleanup verification
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.webViewRecords = await cacheService.fetchWebViewRecords()
         self.cacheHistory = cacheService.loadHistory()
 
@@ -169,7 +179,7 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.cleanAllSafeCaches()
         self.lastResult = result
 
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.webViewRecords = await cacheService.fetchWebViewRecords()
         self.cacheHistory = cacheService.loadHistory()
 
@@ -185,7 +195,7 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.cleanOldCaches(olderThanDays: 3)
         self.lastResult = result
 
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.cacheHistory = cacheService.loadHistory()
 
         isCleaning = false
@@ -200,7 +210,7 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.cleanTemporaryFilesOnly()
         self.lastResult = result
 
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.cacheHistory = cacheService.loadHistory()
 
         isCleaning = false
@@ -215,7 +225,7 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.clearImageCacheOnly()
         self.lastResult = result
 
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.cacheHistory = cacheService.loadHistory()
 
         isCleaning = false
@@ -230,7 +240,7 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.clearURLCacheOnly()
         self.lastResult = result
 
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.cacheHistory = cacheService.loadHistory()
 
         isCleaning = false
@@ -245,7 +255,7 @@ final class CacheCleanerViewModel: ObservableObject {
         let result = await cacheService.clearWebViewCacheOnly(includeCookies: includeCookies)
         self.lastResult = result
 
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
         self.webViewRecords = await cacheService.fetchWebViewRecords()
         self.cacheHistory = cacheService.loadHistory()
 
@@ -265,6 +275,6 @@ final class CacheCleanerViewModel: ObservableObject {
 
         await cacheService.removeWebViewData(for: targets, types: types)
         self.webViewRecords = await cacheService.fetchWebViewRecords()
-        self.partitions = cacheService.scanAllCacheCategories()
+        self.partitions = await cacheService.auditCachePartitionsAsync(force: true)
     }
 }

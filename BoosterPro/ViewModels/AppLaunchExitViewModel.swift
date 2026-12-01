@@ -8,7 +8,13 @@ final class AppLaunchExitViewModel: ObservableObject {
     @Published var warmLaunchMs: Double?
     @Published var resumeMs: Double?
     @Published var firstFrameMs: Double?
+    @Published var splashCompletionMs: Double?
+    @Published var dashboardFirstRenderMs: Double?
+    @Published var dashboardLightweightReadyMs: Double?
     @Published var dashboardReadyMs: Double?
+    @Published var timeToInteractiveMs: Double?
+    @Published var lastFullCacheScanMs: Double?
+    @Published var lastFullJunkScanMs: Double?
     @Published var dataInitMs: Double?
     @Published var assetLoadMs: Double?
 
@@ -64,7 +70,13 @@ final class AppLaunchExitViewModel: ObservableObject {
         warmLaunchMs = launchService.currentWarmLaunchMs
         resumeMs = launchService.currentResumeMs
         firstFrameMs = launchService.currentFirstFrameMs
+        splashCompletionMs = launchService.currentSplashCompletionMs
+        dashboardFirstRenderMs = launchService.currentDashboardFirstRenderMs
+        dashboardLightweightReadyMs = launchService.currentDashboardLightweightReadyMs
         dashboardReadyMs = launchService.currentDashboardReadyMs
+        timeToInteractiveMs = launchService.currentTimeToInteractiveMs
+        lastFullCacheScanMs = launchService.lastFullCacheScanMs
+        lastFullJunkScanMs = launchService.lastFullJunkScanMs
         dataInitMs = launchService.currentDataInitMs
         assetLoadMs = launchService.currentAssetLoadMs
 

@@ -31,72 +31,74 @@
 		D00000000000000000000034 /* AppExitOptimizerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000033 /* AppExitOptimizerService.swift */; };
 		D00000000000000000000036 /* AppLaunchOptimizerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000035 /* AppLaunchOptimizerService.swift */; };
 		D00000000000000000000038 /* AppStoreLookupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000037 /* AppStoreLookupService.swift */; };
-		D0000000000000000000003A /* AutoCleanSchedulerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000039 /* AutoCleanSchedulerService.swift */; };
-		D0000000000000000000003C /* CacheCleanerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003B /* CacheCleanerService.swift */; };
-		D0000000000000000000003E /* DeviceMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003D /* DeviceMonitorService.swift */; };
-		D00000000000000000000040 /* FilePickerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003F /* FilePickerService.swift */; };
-		D00000000000000000000042 /* GameBoosterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000041 /* GameBoosterService.swift */; };
-		D00000000000000000000044 /* JunkCleanerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000043 /* JunkCleanerService.swift */; };
-		D00000000000000000000046 /* MemoryMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000045 /* MemoryMonitorService.swift */; };
-		D00000000000000000000048 /* PhotoAnalysisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000047 /* PhotoAnalysisService.swift */; };
-		D0000000000000000000004A /* QuickAppLauncherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000049 /* QuickAppLauncherService.swift */; };
-		D0000000000000000000004C /* SmartGameManagerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004B /* SmartGameManagerService.swift */; };
-		D0000000000000000000004E /* StorageManagerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004D /* StorageManagerService.swift */; };
-		D00000000000000000000051 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000050 /* AppTheme.swift */; };
-		D00000000000000000000053 /* ByteFormatterUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000052 /* ByteFormatterUtil.swift */; };
-		D00000000000000000000055 /* DeveloperInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000054 /* DeveloperInfo.swift */; };
-		D00000000000000000000057 /* DiagnosticLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000056 /* DiagnosticLogger.swift */; };
-		D00000000000000000000059 /* ImageHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000058 /* ImageHasher.swift */; };
-		D0000000000000000000005C /* AppLaunchExitViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005B /* AppLaunchExitViewModel.swift */; };
-		D0000000000000000000005E /* AutoCleanSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005D /* AutoCleanSettingsViewModel.swift */; };
-		D00000000000000000000060 /* CacheCleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005F /* CacheCleanerViewModel.swift */; };
-		D00000000000000000000062 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000061 /* DashboardViewModel.swift */; };
-		D00000000000000000000064 /* DeviceBoosterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000063 /* DeviceBoosterViewModel.swift */; };
-		D00000000000000000000066 /* GameBoosterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000065 /* GameBoosterViewModel.swift */; };
-		D00000000000000000000068 /* JunkCleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000067 /* JunkCleanerViewModel.swift */; };
-		D0000000000000000000006A /* RAMCleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000069 /* RAMCleanerViewModel.swift */; };
-		D0000000000000000000006C /* SmartGameManagerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006B /* SmartGameManagerViewModel.swift */; };
-		D0000000000000000000006E /* SmartScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006D /* SmartScanViewModel.swift */; };
-		D00000000000000000000070 /* StorageManagerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006F /* StorageManagerViewModel.swift */; };
-		D00000000000000000000074 /* AutoCleanHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000073 /* AutoCleanHistoryView.swift */; };
-		D00000000000000000000076 /* AutoCleanSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000075 /* AutoCleanSettingsView.swift */; };
-		D00000000000000000000079 /* CacheCleanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000078 /* CacheCleanerView.swift */; };
-		D0000000000000000000007B /* CacheHistorySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000007A /* CacheHistorySheetView.swift */; };
-		D0000000000000000000007D /* OtherAppsCacheGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000007C /* OtherAppsCacheGuideView.swift */; };
-		D0000000000000000000007F /* WebViewDataSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000007E /* WebViewDataSheetView.swift */; };
-		D00000000000000000000082 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000081 /* DashboardView.swift */; };
-		D00000000000000000000085 /* DeviceBoosterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000084 /* DeviceBoosterView.swift */; };
-		D00000000000000000000088 /* AddSmartGameSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000087 /* AddSmartGameSheetView.swift */; };
-		D0000000000000000000008A /* GameBoosterDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000089 /* GameBoosterDashboardView.swift */; };
-		D0000000000000000000008C /* GameHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008B /* GameHistoryView.swift */; };
-		D0000000000000000000008E /* GameLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008D /* GameLibraryView.swift */; };
-		D00000000000000000000090 /* GameSessionActiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008F /* GameSessionActiveView.swift */; };
-		D00000000000000000000092 /* GamingModeChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000091 /* GamingModeChecklistView.swift */; };
-		D00000000000000000000094 /* ManualGameLaunchGuidanceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000093 /* ManualGameLaunchGuidanceSheet.swift */; };
-		D00000000000000000000096 /* PostGameCleanSummarySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000095 /* PostGameCleanSummarySheetView.swift */; };
-		D00000000000000000000098 /* PreGameOptimizationModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000097 /* PreGameOptimizationModalView.swift */; };
-		D0000000000000000000009A /* SmartGameCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000099 /* SmartGameCardView.swift */; };
-		D0000000000000000000009C /* SmartGameManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009B /* SmartGameManagerView.swift */; };
-		D0000000000000000000009E /* SmartGameSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009D /* SmartGameSettingsView.swift */; };
-		D000000000000000000000A1 /* AppSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A0 /* AppSplashView.swift */; };
-		D000000000000000000000A3 /* OnboardingIntroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A2 /* OnboardingIntroView.swift */; };
-		D000000000000000000000A6 /* JunkCleanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A5 /* JunkCleanerView.swift */; };
-		D000000000000000000000A9 /* AppCloseAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A8 /* AppCloseAssistantView.swift */; };
-		D000000000000000000000AB /* AppLaunchOptimizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000AA /* AppLaunchOptimizerView.swift */; };
-		D000000000000000000000AD /* AppLifecycleSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000AC /* AppLifecycleSettingsView.swift */; };
-		D000000000000000000000AF /* QuickAppLauncherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000AE /* QuickAppLauncherView.swift */; };
-		D000000000000000000000B2 /* PrivacySecurityCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B1 /* PrivacySecurityCenterView.swift */; };
-		D000000000000000000000B5 /* RAMCleanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B4 /* RAMCleanerView.swift */; };
-		D000000000000000000000B8 /* ScanResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B7 /* ScanResultView.swift */; };
-		D000000000000000000000BA /* SmartScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B9 /* SmartScanView.swift */; };
-		D000000000000000000000BD /* DuplicatePhotosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000BC /* DuplicatePhotosView.swift */; };
-		D000000000000000000000BF /* LargeMediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000BE /* LargeMediaView.swift */; };
-		D000000000000000000000C1 /* SandboxFilesManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C0 /* SandboxFilesManagerView.swift */; };
-		D000000000000000000000C3 /* StorageManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C2 /* StorageManagerView.swift */; };
-		D000000000000000000000C5 /* BoosterProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C4 /* BoosterProTests.swift */; };
-		D000000000000000000000C7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C6 /* Assets.xcassets */; };
-		D000000000000000000000CA /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C9 /* Localizable.strings */; };
-		D000000000000000000000CC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000CB /* PrivacyInfo.xcprivacy */; };
+		D0000000000000000000003A /* AutoCleanAppOpenCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000039 /* AutoCleanAppOpenCoordinator.swift */; };
+		D0000000000000000000003C /* AutoCleanSchedulerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003B /* AutoCleanSchedulerService.swift */; };
+		D0000000000000000000003E /* CacheCleanerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003D /* CacheCleanerService.swift */; };
+		D00000000000000000000040 /* DeviceMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003F /* DeviceMonitorService.swift */; };
+		D00000000000000000000042 /* FilePickerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000041 /* FilePickerService.swift */; };
+		D00000000000000000000044 /* FileSystemScannerActor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000043 /* FileSystemScannerActor.swift */; };
+		D00000000000000000000046 /* GameBoosterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000045 /* GameBoosterService.swift */; };
+		D00000000000000000000048 /* JunkCleanerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000047 /* JunkCleanerService.swift */; };
+		D0000000000000000000004A /* MemoryMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000049 /* MemoryMonitorService.swift */; };
+		D0000000000000000000004C /* PhotoAnalysisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004B /* PhotoAnalysisService.swift */; };
+		D0000000000000000000004E /* QuickAppLauncherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004D /* QuickAppLauncherService.swift */; };
+		D00000000000000000000050 /* SmartGameManagerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004F /* SmartGameManagerService.swift */; };
+		D00000000000000000000052 /* StorageManagerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000051 /* StorageManagerService.swift */; };
+		D00000000000000000000055 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000054 /* AppTheme.swift */; };
+		D00000000000000000000057 /* ByteFormatterUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000056 /* ByteFormatterUtil.swift */; };
+		D00000000000000000000059 /* DeveloperInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000058 /* DeveloperInfo.swift */; };
+		D0000000000000000000005B /* DiagnosticLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005A /* DiagnosticLogger.swift */; };
+		D0000000000000000000005D /* ImageHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005C /* ImageHasher.swift */; };
+		D00000000000000000000060 /* AppLaunchExitViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005F /* AppLaunchExitViewModel.swift */; };
+		D00000000000000000000062 /* AutoCleanSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000061 /* AutoCleanSettingsViewModel.swift */; };
+		D00000000000000000000064 /* CacheCleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000063 /* CacheCleanerViewModel.swift */; };
+		D00000000000000000000066 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000065 /* DashboardViewModel.swift */; };
+		D00000000000000000000068 /* DeviceBoosterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000067 /* DeviceBoosterViewModel.swift */; };
+		D0000000000000000000006A /* GameBoosterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000069 /* GameBoosterViewModel.swift */; };
+		D0000000000000000000006C /* JunkCleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006B /* JunkCleanerViewModel.swift */; };
+		D0000000000000000000006E /* RAMCleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006D /* RAMCleanerViewModel.swift */; };
+		D00000000000000000000070 /* SmartGameManagerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006F /* SmartGameManagerViewModel.swift */; };
+		D00000000000000000000072 /* SmartScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000071 /* SmartScanViewModel.swift */; };
+		D00000000000000000000074 /* StorageManagerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000073 /* StorageManagerViewModel.swift */; };
+		D00000000000000000000078 /* AutoCleanHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000077 /* AutoCleanHistoryView.swift */; };
+		D0000000000000000000007A /* AutoCleanSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000079 /* AutoCleanSettingsView.swift */; };
+		D0000000000000000000007D /* CacheCleanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000007C /* CacheCleanerView.swift */; };
+		D0000000000000000000007F /* CacheHistorySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000007E /* CacheHistorySheetView.swift */; };
+		D00000000000000000000081 /* OtherAppsCacheGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000080 /* OtherAppsCacheGuideView.swift */; };
+		D00000000000000000000083 /* WebViewDataSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000082 /* WebViewDataSheetView.swift */; };
+		D00000000000000000000086 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000085 /* DashboardView.swift */; };
+		D00000000000000000000089 /* DeviceBoosterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000088 /* DeviceBoosterView.swift */; };
+		D0000000000000000000008C /* AddSmartGameSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008B /* AddSmartGameSheetView.swift */; };
+		D0000000000000000000008E /* GameBoosterDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008D /* GameBoosterDashboardView.swift */; };
+		D00000000000000000000090 /* GameHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008F /* GameHistoryView.swift */; };
+		D00000000000000000000092 /* GameLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000091 /* GameLibraryView.swift */; };
+		D00000000000000000000094 /* GameSessionActiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000093 /* GameSessionActiveView.swift */; };
+		D00000000000000000000096 /* GamingModeChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000095 /* GamingModeChecklistView.swift */; };
+		D00000000000000000000098 /* ManualGameLaunchGuidanceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000097 /* ManualGameLaunchGuidanceSheet.swift */; };
+		D0000000000000000000009A /* PostGameCleanSummarySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000099 /* PostGameCleanSummarySheetView.swift */; };
+		D0000000000000000000009C /* PreGameOptimizationModalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009B /* PreGameOptimizationModalView.swift */; };
+		D0000000000000000000009E /* SmartGameCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009D /* SmartGameCardView.swift */; };
+		D000000000000000000000A0 /* SmartGameManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009F /* SmartGameManagerView.swift */; };
+		D000000000000000000000A2 /* SmartGameSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A1 /* SmartGameSettingsView.swift */; };
+		D000000000000000000000A5 /* AppSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A4 /* AppSplashView.swift */; };
+		D000000000000000000000A7 /* OnboardingIntroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A6 /* OnboardingIntroView.swift */; };
+		D000000000000000000000AA /* JunkCleanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A9 /* JunkCleanerView.swift */; };
+		D000000000000000000000AD /* AppCloseAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000AC /* AppCloseAssistantView.swift */; };
+		D000000000000000000000AF /* AppLaunchOptimizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000AE /* AppLaunchOptimizerView.swift */; };
+		D000000000000000000000B1 /* AppLifecycleSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B0 /* AppLifecycleSettingsView.swift */; };
+		D000000000000000000000B3 /* QuickAppLauncherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B2 /* QuickAppLauncherView.swift */; };
+		D000000000000000000000B6 /* PrivacySecurityCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B5 /* PrivacySecurityCenterView.swift */; };
+		D000000000000000000000B9 /* RAMCleanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B8 /* RAMCleanerView.swift */; };
+		D000000000000000000000BC /* ScanResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000BB /* ScanResultView.swift */; };
+		D000000000000000000000BE /* SmartScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000BD /* SmartScanView.swift */; };
+		D000000000000000000000C1 /* DuplicatePhotosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C0 /* DuplicatePhotosView.swift */; };
+		D000000000000000000000C3 /* LargeMediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C2 /* LargeMediaView.swift */; };
+		D000000000000000000000C5 /* SandboxFilesManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C4 /* SandboxFilesManagerView.swift */; };
+		D000000000000000000000C7 /* StorageManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C6 /* StorageManagerView.swift */; };
+		D000000000000000000000C9 /* BoosterProTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C8 /* BoosterProTests.swift */; };
+		D000000000000000000000CB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000CA /* Assets.xcassets */; };
+		D000000000000000000000CE /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000CD /* Localizable.strings */; };
+		D000000000000000000000D0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000CF /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -137,74 +139,76 @@
 		F00000000000000000000033 /* AppExitOptimizerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppExitOptimizerService.swift; sourceTree = "<group>"; };
 		F00000000000000000000035 /* AppLaunchOptimizerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchOptimizerService.swift; sourceTree = "<group>"; };
 		F00000000000000000000037 /* AppStoreLookupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreLookupService.swift; sourceTree = "<group>"; };
-		F00000000000000000000039 /* AutoCleanSchedulerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanSchedulerService.swift; sourceTree = "<group>"; };
-		F0000000000000000000003B /* CacheCleanerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheCleanerService.swift; sourceTree = "<group>"; };
-		F0000000000000000000003D /* DeviceMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMonitorService.swift; sourceTree = "<group>"; };
-		F0000000000000000000003F /* FilePickerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePickerService.swift; sourceTree = "<group>"; };
-		F00000000000000000000041 /* GameBoosterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoosterService.swift; sourceTree = "<group>"; };
-		F00000000000000000000043 /* JunkCleanerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanerService.swift; sourceTree = "<group>"; };
-		F00000000000000000000045 /* MemoryMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMonitorService.swift; sourceTree = "<group>"; };
-		F00000000000000000000047 /* PhotoAnalysisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAnalysisService.swift; sourceTree = "<group>"; };
-		F00000000000000000000049 /* QuickAppLauncherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAppLauncherService.swift; sourceTree = "<group>"; };
-		F0000000000000000000004B /* SmartGameManagerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameManagerService.swift; sourceTree = "<group>"; };
-		F0000000000000000000004D /* StorageManagerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerService.swift; sourceTree = "<group>"; };
-		F00000000000000000000050 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
-		F00000000000000000000052 /* ByteFormatterUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteFormatterUtil.swift; sourceTree = "<group>"; };
-		F00000000000000000000054 /* DeveloperInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeveloperInfo.swift; sourceTree = "<group>"; };
-		F00000000000000000000056 /* DiagnosticLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticLogger.swift; sourceTree = "<group>"; };
-		F00000000000000000000058 /* ImageHasher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageHasher.swift; sourceTree = "<group>"; };
-		F0000000000000000000005B /* AppLaunchExitViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchExitViewModel.swift; sourceTree = "<group>"; };
-		F0000000000000000000005D /* AutoCleanSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanSettingsViewModel.swift; sourceTree = "<group>"; };
-		F0000000000000000000005F /* CacheCleanerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheCleanerViewModel.swift; sourceTree = "<group>"; };
-		F00000000000000000000061 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
-		F00000000000000000000063 /* DeviceBoosterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceBoosterViewModel.swift; sourceTree = "<group>"; };
-		F00000000000000000000065 /* GameBoosterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoosterViewModel.swift; sourceTree = "<group>"; };
-		F00000000000000000000067 /* JunkCleanerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanerViewModel.swift; sourceTree = "<group>"; };
-		F00000000000000000000069 /* RAMCleanerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAMCleanerViewModel.swift; sourceTree = "<group>"; };
-		F0000000000000000000006B /* SmartGameManagerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameManagerViewModel.swift; sourceTree = "<group>"; };
-		F0000000000000000000006D /* SmartScanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanViewModel.swift; sourceTree = "<group>"; };
-		F0000000000000000000006F /* StorageManagerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerViewModel.swift; sourceTree = "<group>"; };
-		F00000000000000000000073 /* AutoCleanHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanHistoryView.swift; sourceTree = "<group>"; };
-		F00000000000000000000075 /* AutoCleanSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanSettingsView.swift; sourceTree = "<group>"; };
-		F00000000000000000000078 /* CacheCleanerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheCleanerView.swift; sourceTree = "<group>"; };
-		F0000000000000000000007A /* CacheHistorySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheHistorySheetView.swift; sourceTree = "<group>"; };
-		F0000000000000000000007C /* OtherAppsCacheGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherAppsCacheGuideView.swift; sourceTree = "<group>"; };
-		F0000000000000000000007E /* WebViewDataSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewDataSheetView.swift; sourceTree = "<group>"; };
-		F00000000000000000000081 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
-		F00000000000000000000084 /* DeviceBoosterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceBoosterView.swift; sourceTree = "<group>"; };
-		F00000000000000000000087 /* AddSmartGameSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSmartGameSheetView.swift; sourceTree = "<group>"; };
-		F00000000000000000000089 /* GameBoosterDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoosterDashboardView.swift; sourceTree = "<group>"; };
-		F0000000000000000000008B /* GameHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryView.swift; sourceTree = "<group>"; };
-		F0000000000000000000008D /* GameLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLibraryView.swift; sourceTree = "<group>"; };
-		F0000000000000000000008F /* GameSessionActiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionActiveView.swift; sourceTree = "<group>"; };
-		F00000000000000000000091 /* GamingModeChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamingModeChecklistView.swift; sourceTree = "<group>"; };
-		F00000000000000000000093 /* ManualGameLaunchGuidanceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualGameLaunchGuidanceSheet.swift; sourceTree = "<group>"; };
-		F00000000000000000000095 /* PostGameCleanSummarySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostGameCleanSummarySheetView.swift; sourceTree = "<group>"; };
-		F00000000000000000000097 /* PreGameOptimizationModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreGameOptimizationModalView.swift; sourceTree = "<group>"; };
-		F00000000000000000000099 /* SmartGameCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameCardView.swift; sourceTree = "<group>"; };
-		F0000000000000000000009B /* SmartGameManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameManagerView.swift; sourceTree = "<group>"; };
-		F0000000000000000000009D /* SmartGameSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameSettingsView.swift; sourceTree = "<group>"; };
-		F000000000000000000000A0 /* AppSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSplashView.swift; sourceTree = "<group>"; };
-		F000000000000000000000A2 /* OnboardingIntroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingIntroView.swift; sourceTree = "<group>"; };
-		F000000000000000000000A5 /* JunkCleanerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanerView.swift; sourceTree = "<group>"; };
-		F000000000000000000000A8 /* AppCloseAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCloseAssistantView.swift; sourceTree = "<group>"; };
-		F000000000000000000000AA /* AppLaunchOptimizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchOptimizerView.swift; sourceTree = "<group>"; };
-		F000000000000000000000AC /* AppLifecycleSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLifecycleSettingsView.swift; sourceTree = "<group>"; };
-		F000000000000000000000AE /* QuickAppLauncherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAppLauncherView.swift; sourceTree = "<group>"; };
-		F000000000000000000000B1 /* PrivacySecurityCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySecurityCenterView.swift; sourceTree = "<group>"; };
-		F000000000000000000000B4 /* RAMCleanerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAMCleanerView.swift; sourceTree = "<group>"; };
-		F000000000000000000000B7 /* ScanResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResultView.swift; sourceTree = "<group>"; };
-		F000000000000000000000B9 /* SmartScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanView.swift; sourceTree = "<group>"; };
-		F000000000000000000000BC /* DuplicatePhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicatePhotosView.swift; sourceTree = "<group>"; };
-		F000000000000000000000BE /* LargeMediaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeMediaView.swift; sourceTree = "<group>"; };
-		F000000000000000000000C0 /* SandboxFilesManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxFilesManagerView.swift; sourceTree = "<group>"; };
-		F000000000000000000000C2 /* StorageManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerView.swift; sourceTree = "<group>"; };
-		F000000000000000000000C4 /* BoosterProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoosterProTests.swift; sourceTree = "<group>"; };
-		F000000000000000000000C6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		F000000000000000000000C9 /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Localizable.strings; sourceTree = "<group>"; };
-		F000000000000000000000CB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		F000000000000000000000CD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		F000000000000000000000CE /* BoosterPro.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BoosterPro.entitlements; sourceTree = "<group>"; };
+		F00000000000000000000039 /* AutoCleanAppOpenCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanAppOpenCoordinator.swift; sourceTree = "<group>"; };
+		F0000000000000000000003B /* AutoCleanSchedulerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanSchedulerService.swift; sourceTree = "<group>"; };
+		F0000000000000000000003D /* CacheCleanerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheCleanerService.swift; sourceTree = "<group>"; };
+		F0000000000000000000003F /* DeviceMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMonitorService.swift; sourceTree = "<group>"; };
+		F00000000000000000000041 /* FilePickerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePickerService.swift; sourceTree = "<group>"; };
+		F00000000000000000000043 /* FileSystemScannerActor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSystemScannerActor.swift; sourceTree = "<group>"; };
+		F00000000000000000000045 /* GameBoosterService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoosterService.swift; sourceTree = "<group>"; };
+		F00000000000000000000047 /* JunkCleanerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanerService.swift; sourceTree = "<group>"; };
+		F00000000000000000000049 /* MemoryMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMonitorService.swift; sourceTree = "<group>"; };
+		F0000000000000000000004B /* PhotoAnalysisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAnalysisService.swift; sourceTree = "<group>"; };
+		F0000000000000000000004D /* QuickAppLauncherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAppLauncherService.swift; sourceTree = "<group>"; };
+		F0000000000000000000004F /* SmartGameManagerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameManagerService.swift; sourceTree = "<group>"; };
+		F00000000000000000000051 /* StorageManagerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerService.swift; sourceTree = "<group>"; };
+		F00000000000000000000054 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		F00000000000000000000056 /* ByteFormatterUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteFormatterUtil.swift; sourceTree = "<group>"; };
+		F00000000000000000000058 /* DeveloperInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeveloperInfo.swift; sourceTree = "<group>"; };
+		F0000000000000000000005A /* DiagnosticLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticLogger.swift; sourceTree = "<group>"; };
+		F0000000000000000000005C /* ImageHasher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageHasher.swift; sourceTree = "<group>"; };
+		F0000000000000000000005F /* AppLaunchExitViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchExitViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000061 /* AutoCleanSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanSettingsViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000063 /* CacheCleanerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheCleanerViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000065 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000067 /* DeviceBoosterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceBoosterViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000069 /* GameBoosterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoosterViewModel.swift; sourceTree = "<group>"; };
+		F0000000000000000000006B /* JunkCleanerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanerViewModel.swift; sourceTree = "<group>"; };
+		F0000000000000000000006D /* RAMCleanerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAMCleanerViewModel.swift; sourceTree = "<group>"; };
+		F0000000000000000000006F /* SmartGameManagerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameManagerViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000071 /* SmartScanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000073 /* StorageManagerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000077 /* AutoCleanHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanHistoryView.swift; sourceTree = "<group>"; };
+		F00000000000000000000079 /* AutoCleanSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCleanSettingsView.swift; sourceTree = "<group>"; };
+		F0000000000000000000007C /* CacheCleanerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheCleanerView.swift; sourceTree = "<group>"; };
+		F0000000000000000000007E /* CacheHistorySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheHistorySheetView.swift; sourceTree = "<group>"; };
+		F00000000000000000000080 /* OtherAppsCacheGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherAppsCacheGuideView.swift; sourceTree = "<group>"; };
+		F00000000000000000000082 /* WebViewDataSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewDataSheetView.swift; sourceTree = "<group>"; };
+		F00000000000000000000085 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		F00000000000000000000088 /* DeviceBoosterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceBoosterView.swift; sourceTree = "<group>"; };
+		F0000000000000000000008B /* AddSmartGameSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSmartGameSheetView.swift; sourceTree = "<group>"; };
+		F0000000000000000000008D /* GameBoosterDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoosterDashboardView.swift; sourceTree = "<group>"; };
+		F0000000000000000000008F /* GameHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryView.swift; sourceTree = "<group>"; };
+		F00000000000000000000091 /* GameLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLibraryView.swift; sourceTree = "<group>"; };
+		F00000000000000000000093 /* GameSessionActiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionActiveView.swift; sourceTree = "<group>"; };
+		F00000000000000000000095 /* GamingModeChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamingModeChecklistView.swift; sourceTree = "<group>"; };
+		F00000000000000000000097 /* ManualGameLaunchGuidanceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualGameLaunchGuidanceSheet.swift; sourceTree = "<group>"; };
+		F00000000000000000000099 /* PostGameCleanSummarySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostGameCleanSummarySheetView.swift; sourceTree = "<group>"; };
+		F0000000000000000000009B /* PreGameOptimizationModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreGameOptimizationModalView.swift; sourceTree = "<group>"; };
+		F0000000000000000000009D /* SmartGameCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameCardView.swift; sourceTree = "<group>"; };
+		F0000000000000000000009F /* SmartGameManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameManagerView.swift; sourceTree = "<group>"; };
+		F000000000000000000000A1 /* SmartGameSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGameSettingsView.swift; sourceTree = "<group>"; };
+		F000000000000000000000A4 /* AppSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSplashView.swift; sourceTree = "<group>"; };
+		F000000000000000000000A6 /* OnboardingIntroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingIntroView.swift; sourceTree = "<group>"; };
+		F000000000000000000000A9 /* JunkCleanerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JunkCleanerView.swift; sourceTree = "<group>"; };
+		F000000000000000000000AC /* AppCloseAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCloseAssistantView.swift; sourceTree = "<group>"; };
+		F000000000000000000000AE /* AppLaunchOptimizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchOptimizerView.swift; sourceTree = "<group>"; };
+		F000000000000000000000B0 /* AppLifecycleSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLifecycleSettingsView.swift; sourceTree = "<group>"; };
+		F000000000000000000000B2 /* QuickAppLauncherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAppLauncherView.swift; sourceTree = "<group>"; };
+		F000000000000000000000B5 /* PrivacySecurityCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySecurityCenterView.swift; sourceTree = "<group>"; };
+		F000000000000000000000B8 /* RAMCleanerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RAMCleanerView.swift; sourceTree = "<group>"; };
+		F000000000000000000000BB /* ScanResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResultView.swift; sourceTree = "<group>"; };
+		F000000000000000000000BD /* SmartScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanView.swift; sourceTree = "<group>"; };
+		F000000000000000000000C0 /* DuplicatePhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicatePhotosView.swift; sourceTree = "<group>"; };
+		F000000000000000000000C2 /* LargeMediaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeMediaView.swift; sourceTree = "<group>"; };
+		F000000000000000000000C4 /* SandboxFilesManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxFilesManagerView.swift; sourceTree = "<group>"; };
+		F000000000000000000000C6 /* StorageManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManagerView.swift; sourceTree = "<group>"; };
+		F000000000000000000000C8 /* BoosterProTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoosterProTests.swift; sourceTree = "<group>"; };
+		F000000000000000000000CA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F000000000000000000000CD /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Localizable.strings; sourceTree = "<group>"; };
+		F000000000000000000000CF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F000000000000000000000D1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F000000000000000000000D2 /* BoosterPro.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BoosterPro.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -238,14 +242,14 @@
 				C00000000000000000000008 /* Components */,
 				C00000000000000000000019 /* Models */,
 				C00000000000000000000032 /* Services */,
-				C0000000000000000000004F /* Utilities */,
-				C0000000000000000000005A /* ViewModels */,
-				C00000000000000000000072 /* Views */,
-				F000000000000000000000C6 /* Assets.xcassets */,
-				C000000000000000000000C8 /* Resources */,
-				F000000000000000000000CB /* PrivacyInfo.xcprivacy */,
-				F000000000000000000000CD /* Info.plist */,
-				F000000000000000000000CE /* BoosterPro.entitlements */,
+				C00000000000000000000053 /* Utilities */,
+				C0000000000000000000005E /* ViewModels */,
+				C00000000000000000000076 /* Views */,
+				F000000000000000000000CA /* Assets.xcassets */,
+				C000000000000000000000CC /* Resources */,
+				F000000000000000000000CF /* PrivacyInfo.xcprivacy */,
+				F000000000000000000000D1 /* Info.plist */,
+				F000000000000000000000D2 /* BoosterPro.entitlements */,
 			);
 			path = BoosterPro;
 			sourceTree = "<group>";
@@ -293,10 +297,10 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000C8 /* Resources */ = {
+		C000000000000000000000CC /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000C9 /* Localizable.strings */,
+				F000000000000000000000CD /* Localizable.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -307,185 +311,187 @@
 				F00000000000000000000033 /* AppExitOptimizerService.swift */,
 				F00000000000000000000035 /* AppLaunchOptimizerService.swift */,
 				F00000000000000000000037 /* AppStoreLookupService.swift */,
-				F00000000000000000000039 /* AutoCleanSchedulerService.swift */,
-				F0000000000000000000003B /* CacheCleanerService.swift */,
-				F0000000000000000000003D /* DeviceMonitorService.swift */,
-				F0000000000000000000003F /* FilePickerService.swift */,
-				F00000000000000000000041 /* GameBoosterService.swift */,
-				F00000000000000000000043 /* JunkCleanerService.swift */,
-				F00000000000000000000045 /* MemoryMonitorService.swift */,
-				F00000000000000000000047 /* PhotoAnalysisService.swift */,
-				F00000000000000000000049 /* QuickAppLauncherService.swift */,
-				F0000000000000000000004B /* SmartGameManagerService.swift */,
-				F0000000000000000000004D /* StorageManagerService.swift */,
+				F00000000000000000000039 /* AutoCleanAppOpenCoordinator.swift */,
+				F0000000000000000000003B /* AutoCleanSchedulerService.swift */,
+				F0000000000000000000003D /* CacheCleanerService.swift */,
+				F0000000000000000000003F /* DeviceMonitorService.swift */,
+				F00000000000000000000041 /* FilePickerService.swift */,
+				F00000000000000000000043 /* FileSystemScannerActor.swift */,
+				F00000000000000000000045 /* GameBoosterService.swift */,
+				F00000000000000000000047 /* JunkCleanerService.swift */,
+				F00000000000000000000049 /* MemoryMonitorService.swift */,
+				F0000000000000000000004B /* PhotoAnalysisService.swift */,
+				F0000000000000000000004D /* QuickAppLauncherService.swift */,
+				F0000000000000000000004F /* SmartGameManagerService.swift */,
+				F00000000000000000000051 /* StorageManagerService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
 		};
-		C0000000000000000000004F /* Utilities */ = {
+		C00000000000000000000053 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000050 /* AppTheme.swift */,
-				F00000000000000000000052 /* ByteFormatterUtil.swift */,
-				F00000000000000000000054 /* DeveloperInfo.swift */,
-				F00000000000000000000056 /* DiagnosticLogger.swift */,
-				F00000000000000000000058 /* ImageHasher.swift */,
+				F00000000000000000000054 /* AppTheme.swift */,
+				F00000000000000000000056 /* ByteFormatterUtil.swift */,
+				F00000000000000000000058 /* DeveloperInfo.swift */,
+				F0000000000000000000005A /* DiagnosticLogger.swift */,
+				F0000000000000000000005C /* ImageHasher.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
 		};
-		C0000000000000000000005A /* ViewModels */ = {
+		C0000000000000000000005E /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
-				F0000000000000000000005B /* AppLaunchExitViewModel.swift */,
-				F0000000000000000000005D /* AutoCleanSettingsViewModel.swift */,
-				F0000000000000000000005F /* CacheCleanerViewModel.swift */,
-				F00000000000000000000061 /* DashboardViewModel.swift */,
-				F00000000000000000000063 /* DeviceBoosterViewModel.swift */,
-				F00000000000000000000065 /* GameBoosterViewModel.swift */,
-				F00000000000000000000067 /* JunkCleanerViewModel.swift */,
-				F00000000000000000000069 /* RAMCleanerViewModel.swift */,
-				F0000000000000000000006B /* SmartGameManagerViewModel.swift */,
-				F0000000000000000000006D /* SmartScanViewModel.swift */,
-				F0000000000000000000006F /* StorageManagerViewModel.swift */,
+				F0000000000000000000005F /* AppLaunchExitViewModel.swift */,
+				F00000000000000000000061 /* AutoCleanSettingsViewModel.swift */,
+				F00000000000000000000063 /* CacheCleanerViewModel.swift */,
+				F00000000000000000000065 /* DashboardViewModel.swift */,
+				F00000000000000000000067 /* DeviceBoosterViewModel.swift */,
+				F00000000000000000000069 /* GameBoosterViewModel.swift */,
+				F0000000000000000000006B /* JunkCleanerViewModel.swift */,
+				F0000000000000000000006D /* RAMCleanerViewModel.swift */,
+				F0000000000000000000006F /* SmartGameManagerViewModel.swift */,
+				F00000000000000000000071 /* SmartScanViewModel.swift */,
+				F00000000000000000000073 /* StorageManagerViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000072 /* Views */ = {
+		C00000000000000000000076 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				C00000000000000000000071 /* AutoClean */,
-				C00000000000000000000077 /* CacheCleaner */,
-				C00000000000000000000080 /* Dashboard */,
-				C00000000000000000000083 /* DeviceBooster */,
-				C00000000000000000000086 /* GameBooster */,
-				C0000000000000000000009F /* Intro */,
-				C000000000000000000000A4 /* JunkCleaner */,
-				C000000000000000000000A7 /* LaunchOptimizer */,
-				C000000000000000000000B0 /* Privacy */,
-				C000000000000000000000B3 /* RAMCleaner */,
-				C000000000000000000000B6 /* Scan */,
-				C000000000000000000000BB /* StorageManager */,
+				C00000000000000000000075 /* AutoClean */,
+				C0000000000000000000007B /* CacheCleaner */,
+				C00000000000000000000084 /* Dashboard */,
+				C00000000000000000000087 /* DeviceBooster */,
+				C0000000000000000000008A /* GameBooster */,
+				C000000000000000000000A3 /* Intro */,
+				C000000000000000000000A8 /* JunkCleaner */,
+				C000000000000000000000AB /* LaunchOptimizer */,
+				C000000000000000000000B4 /* Privacy */,
+				C000000000000000000000B7 /* RAMCleaner */,
+				C000000000000000000000BA /* Scan */,
+				C000000000000000000000BF /* StorageManager */,
 			);
 			path = Views;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000071 /* AutoClean */ = {
+		C00000000000000000000075 /* AutoClean */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000073 /* AutoCleanHistoryView.swift */,
-				F00000000000000000000075 /* AutoCleanSettingsView.swift */,
+				F00000000000000000000077 /* AutoCleanHistoryView.swift */,
+				F00000000000000000000079 /* AutoCleanSettingsView.swift */,
 			);
 			path = AutoClean;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000077 /* CacheCleaner */ = {
+		C0000000000000000000007B /* CacheCleaner */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000078 /* CacheCleanerView.swift */,
-				F0000000000000000000007A /* CacheHistorySheetView.swift */,
-				F0000000000000000000007C /* OtherAppsCacheGuideView.swift */,
-				F0000000000000000000007E /* WebViewDataSheetView.swift */,
+				F0000000000000000000007C /* CacheCleanerView.swift */,
+				F0000000000000000000007E /* CacheHistorySheetView.swift */,
+				F00000000000000000000080 /* OtherAppsCacheGuideView.swift */,
+				F00000000000000000000082 /* WebViewDataSheetView.swift */,
 			);
 			path = CacheCleaner;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000080 /* Dashboard */ = {
+		C00000000000000000000084 /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000081 /* DashboardView.swift */,
+				F00000000000000000000085 /* DashboardView.swift */,
 			);
 			path = Dashboard;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000083 /* DeviceBooster */ = {
+		C00000000000000000000087 /* DeviceBooster */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000084 /* DeviceBoosterView.swift */,
+				F00000000000000000000088 /* DeviceBoosterView.swift */,
 			);
 			path = DeviceBooster;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000086 /* GameBooster */ = {
+		C0000000000000000000008A /* GameBooster */ = {
 			isa = PBXGroup;
 			children = (
-				F00000000000000000000087 /* AddSmartGameSheetView.swift */,
-				F00000000000000000000089 /* GameBoosterDashboardView.swift */,
-				F0000000000000000000008B /* GameHistoryView.swift */,
-				F0000000000000000000008D /* GameLibraryView.swift */,
-				F0000000000000000000008F /* GameSessionActiveView.swift */,
-				F00000000000000000000091 /* GamingModeChecklistView.swift */,
-				F00000000000000000000093 /* ManualGameLaunchGuidanceSheet.swift */,
-				F00000000000000000000095 /* PostGameCleanSummarySheetView.swift */,
-				F00000000000000000000097 /* PreGameOptimizationModalView.swift */,
-				F00000000000000000000099 /* SmartGameCardView.swift */,
-				F0000000000000000000009B /* SmartGameManagerView.swift */,
-				F0000000000000000000009D /* SmartGameSettingsView.swift */,
+				F0000000000000000000008B /* AddSmartGameSheetView.swift */,
+				F0000000000000000000008D /* GameBoosterDashboardView.swift */,
+				F0000000000000000000008F /* GameHistoryView.swift */,
+				F00000000000000000000091 /* GameLibraryView.swift */,
+				F00000000000000000000093 /* GameSessionActiveView.swift */,
+				F00000000000000000000095 /* GamingModeChecklistView.swift */,
+				F00000000000000000000097 /* ManualGameLaunchGuidanceSheet.swift */,
+				F00000000000000000000099 /* PostGameCleanSummarySheetView.swift */,
+				F0000000000000000000009B /* PreGameOptimizationModalView.swift */,
+				F0000000000000000000009D /* SmartGameCardView.swift */,
+				F0000000000000000000009F /* SmartGameManagerView.swift */,
+				F000000000000000000000A1 /* SmartGameSettingsView.swift */,
 			);
 			path = GameBooster;
 			sourceTree = "<group>";
 		};
-		C0000000000000000000009F /* Intro */ = {
+		C000000000000000000000A3 /* Intro */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000A0 /* AppSplashView.swift */,
-				F000000000000000000000A2 /* OnboardingIntroView.swift */,
+				F000000000000000000000A4 /* AppSplashView.swift */,
+				F000000000000000000000A6 /* OnboardingIntroView.swift */,
 			);
 			path = Intro;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000A4 /* JunkCleaner */ = {
+		C000000000000000000000A8 /* JunkCleaner */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000A5 /* JunkCleanerView.swift */,
+				F000000000000000000000A9 /* JunkCleanerView.swift */,
 			);
 			path = JunkCleaner;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000A7 /* LaunchOptimizer */ = {
+		C000000000000000000000AB /* LaunchOptimizer */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000A8 /* AppCloseAssistantView.swift */,
-				F000000000000000000000AA /* AppLaunchOptimizerView.swift */,
-				F000000000000000000000AC /* AppLifecycleSettingsView.swift */,
-				F000000000000000000000AE /* QuickAppLauncherView.swift */,
+				F000000000000000000000AC /* AppCloseAssistantView.swift */,
+				F000000000000000000000AE /* AppLaunchOptimizerView.swift */,
+				F000000000000000000000B0 /* AppLifecycleSettingsView.swift */,
+				F000000000000000000000B2 /* QuickAppLauncherView.swift */,
 			);
 			path = LaunchOptimizer;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000B0 /* Privacy */ = {
+		C000000000000000000000B4 /* Privacy */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000B1 /* PrivacySecurityCenterView.swift */,
+				F000000000000000000000B5 /* PrivacySecurityCenterView.swift */,
 			);
 			path = Privacy;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000B3 /* RAMCleaner */ = {
+		C000000000000000000000B7 /* RAMCleaner */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000B4 /* RAMCleanerView.swift */,
+				F000000000000000000000B8 /* RAMCleanerView.swift */,
 			);
 			path = RAMCleaner;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000B6 /* Scan */ = {
+		C000000000000000000000BA /* Scan */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000B7 /* ScanResultView.swift */,
-				F000000000000000000000B9 /* SmartScanView.swift */,
+				F000000000000000000000BB /* ScanResultView.swift */,
+				F000000000000000000000BD /* SmartScanView.swift */,
 			);
 			path = Scan;
 			sourceTree = "<group>";
 		};
-		C000000000000000000000BB /* StorageManager */ = {
+		C000000000000000000000BF /* StorageManager */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000BC /* DuplicatePhotosView.swift */,
-				F000000000000000000000BE /* LargeMediaView.swift */,
-				F000000000000000000000C0 /* SandboxFilesManagerView.swift */,
-				F000000000000000000000C2 /* StorageManagerView.swift */,
+				F000000000000000000000C0 /* DuplicatePhotosView.swift */,
+				F000000000000000000000C2 /* LargeMediaView.swift */,
+				F000000000000000000000C4 /* SandboxFilesManagerView.swift */,
+				F000000000000000000000C6 /* StorageManagerView.swift */,
 			);
 			path = StorageManager;
 			sourceTree = "<group>";
@@ -493,7 +499,7 @@
 		C00000000000000000000002 /* BoosterProTests */ = {
 			isa = PBXGroup;
 			children = (
-				F000000000000000000000C4 /* BoosterProTests.swift */,
+				F000000000000000000000C8 /* BoosterProTests.swift */,
 			);
 			path = BoosterProTests;
 			sourceTree = "<group>";
@@ -563,9 +569,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D000000000000000000000C7 /* Assets.xcassets in Resources */,
-				D000000000000000000000CA /* Localizable.strings in Resources */,
-				D000000000000000000000CC /* PrivacyInfo.xcprivacy in Resources */,
+				D000000000000000000000CB /* Assets.xcassets in Resources */,
+				D000000000000000000000CE /* Localizable.strings in Resources */,
+				D000000000000000000000D0 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -602,68 +608,70 @@
 				D00000000000000000000034 /* AppExitOptimizerService.swift in Sources */,
 				D00000000000000000000036 /* AppLaunchOptimizerService.swift in Sources */,
 				D00000000000000000000038 /* AppStoreLookupService.swift in Sources */,
-				D0000000000000000000003A /* AutoCleanSchedulerService.swift in Sources */,
-				D0000000000000000000003C /* CacheCleanerService.swift in Sources */,
-				D0000000000000000000003E /* DeviceMonitorService.swift in Sources */,
-				D00000000000000000000040 /* FilePickerService.swift in Sources */,
-				D00000000000000000000042 /* GameBoosterService.swift in Sources */,
-				D00000000000000000000044 /* JunkCleanerService.swift in Sources */,
-				D00000000000000000000046 /* MemoryMonitorService.swift in Sources */,
-				D00000000000000000000048 /* PhotoAnalysisService.swift in Sources */,
-				D0000000000000000000004A /* QuickAppLauncherService.swift in Sources */,
-				D0000000000000000000004C /* SmartGameManagerService.swift in Sources */,
-				D0000000000000000000004E /* StorageManagerService.swift in Sources */,
-				D00000000000000000000051 /* AppTheme.swift in Sources */,
-				D00000000000000000000053 /* ByteFormatterUtil.swift in Sources */,
-				D00000000000000000000055 /* DeveloperInfo.swift in Sources */,
-				D00000000000000000000057 /* DiagnosticLogger.swift in Sources */,
-				D00000000000000000000059 /* ImageHasher.swift in Sources */,
-				D0000000000000000000005C /* AppLaunchExitViewModel.swift in Sources */,
-				D0000000000000000000005E /* AutoCleanSettingsViewModel.swift in Sources */,
-				D00000000000000000000060 /* CacheCleanerViewModel.swift in Sources */,
-				D00000000000000000000062 /* DashboardViewModel.swift in Sources */,
-				D00000000000000000000064 /* DeviceBoosterViewModel.swift in Sources */,
-				D00000000000000000000066 /* GameBoosterViewModel.swift in Sources */,
-				D00000000000000000000068 /* JunkCleanerViewModel.swift in Sources */,
-				D0000000000000000000006A /* RAMCleanerViewModel.swift in Sources */,
-				D0000000000000000000006C /* SmartGameManagerViewModel.swift in Sources */,
-				D0000000000000000000006E /* SmartScanViewModel.swift in Sources */,
-				D00000000000000000000070 /* StorageManagerViewModel.swift in Sources */,
-				D00000000000000000000074 /* AutoCleanHistoryView.swift in Sources */,
-				D00000000000000000000076 /* AutoCleanSettingsView.swift in Sources */,
-				D00000000000000000000079 /* CacheCleanerView.swift in Sources */,
-				D0000000000000000000007B /* CacheHistorySheetView.swift in Sources */,
-				D0000000000000000000007D /* OtherAppsCacheGuideView.swift in Sources */,
-				D0000000000000000000007F /* WebViewDataSheetView.swift in Sources */,
-				D00000000000000000000082 /* DashboardView.swift in Sources */,
-				D00000000000000000000085 /* DeviceBoosterView.swift in Sources */,
-				D00000000000000000000088 /* AddSmartGameSheetView.swift in Sources */,
-				D0000000000000000000008A /* GameBoosterDashboardView.swift in Sources */,
-				D0000000000000000000008C /* GameHistoryView.swift in Sources */,
-				D0000000000000000000008E /* GameLibraryView.swift in Sources */,
-				D00000000000000000000090 /* GameSessionActiveView.swift in Sources */,
-				D00000000000000000000092 /* GamingModeChecklistView.swift in Sources */,
-				D00000000000000000000094 /* ManualGameLaunchGuidanceSheet.swift in Sources */,
-				D00000000000000000000096 /* PostGameCleanSummarySheetView.swift in Sources */,
-				D00000000000000000000098 /* PreGameOptimizationModalView.swift in Sources */,
-				D0000000000000000000009A /* SmartGameCardView.swift in Sources */,
-				D0000000000000000000009C /* SmartGameManagerView.swift in Sources */,
-				D0000000000000000000009E /* SmartGameSettingsView.swift in Sources */,
-				D000000000000000000000A1 /* AppSplashView.swift in Sources */,
-				D000000000000000000000A3 /* OnboardingIntroView.swift in Sources */,
-				D000000000000000000000A6 /* JunkCleanerView.swift in Sources */,
-				D000000000000000000000A9 /* AppCloseAssistantView.swift in Sources */,
-				D000000000000000000000AB /* AppLaunchOptimizerView.swift in Sources */,
-				D000000000000000000000AD /* AppLifecycleSettingsView.swift in Sources */,
-				D000000000000000000000AF /* QuickAppLauncherView.swift in Sources */,
-				D000000000000000000000B2 /* PrivacySecurityCenterView.swift in Sources */,
-				D000000000000000000000B5 /* RAMCleanerView.swift in Sources */,
-				D000000000000000000000B8 /* ScanResultView.swift in Sources */,
-				D000000000000000000000BA /* SmartScanView.swift in Sources */,
-				D000000000000000000000BD /* DuplicatePhotosView.swift in Sources */,
-				D000000000000000000000BF /* LargeMediaView.swift in Sources */,
-				D000000000000000000000C1 /* SandboxFilesManagerView.swift in Sources */,
-				D000000000000000000000C3 /* StorageManagerView.swift in Sources */,
+				D0000000000000000000003A /* AutoCleanAppOpenCoordinator.swift in Sources */,
+				D0000000000000000000003C /* AutoCleanSchedulerService.swift in Sources */,
+				D0000000000000000000003E /* CacheCleanerService.swift in Sources */,
+				D00000000000000000000040 /* DeviceMonitorService.swift in Sources */,
+				D00000000000000000000042 /* FilePickerService.swift in Sources */,
+				D00000000000000000000044 /* FileSystemScannerActor.swift in Sources */,
+				D00000000000000000000046 /* GameBoosterService.swift in Sources */,
+				D00000000000000000000048 /* JunkCleanerService.swift in Sources */,
+				D0000000000000000000004A /* MemoryMonitorService.swift in Sources */,
+				D0000000000000000000004C /* PhotoAnalysisService.swift in Sources */,
+				D0000000000000000000004E /* QuickAppLauncherService.swift in Sources */,
+				D00000000000000000000050 /* SmartGameManagerService.swift in Sources */,
+				D00000000000000000000052 /* StorageManagerService.swift in Sources */,
+				D00000000000000000000055 /* AppTheme.swift in Sources */,
+				D00000000000000000000057 /* ByteFormatterUtil.swift in Sources */,
+				D00000000000000000000059 /* DeveloperInfo.swift in Sources */,
+				D0000000000000000000005B /* DiagnosticLogger.swift in Sources */,
+				D0000000000000000000005D /* ImageHasher.swift in Sources */,
+				D00000000000000000000060 /* AppLaunchExitViewModel.swift in Sources */,
+				D00000000000000000000062 /* AutoCleanSettingsViewModel.swift in Sources */,
+				D00000000000000000000064 /* CacheCleanerViewModel.swift in Sources */,
+				D00000000000000000000066 /* DashboardViewModel.swift in Sources */,
+				D00000000000000000000068 /* DeviceBoosterViewModel.swift in Sources */,
+				D0000000000000000000006A /* GameBoosterViewModel.swift in Sources */,
+				D0000000000000000000006C /* JunkCleanerViewModel.swift in Sources */,
+				D0000000000000000000006E /* RAMCleanerViewModel.swift in Sources */,
+				D00000000000000000000070 /* SmartGameManagerViewModel.swift in Sources */,
+				D00000000000000000000072 /* SmartScanViewModel.swift in Sources */,
+				D00000000000000000000074 /* StorageManagerViewModel.swift in Sources */,
+				D00000000000000000000078 /* AutoCleanHistoryView.swift in Sources */,
+				D0000000000000000000007A /* AutoCleanSettingsView.swift in Sources */,
+				D0000000000000000000007D /* CacheCleanerView.swift in Sources */,
+				D0000000000000000000007F /* CacheHistorySheetView.swift in Sources */,
+				D00000000000000000000081 /* OtherAppsCacheGuideView.swift in Sources */,
+				D00000000000000000000083 /* WebViewDataSheetView.swift in Sources */,
+				D00000000000000000000086 /* DashboardView.swift in Sources */,
+				D00000000000000000000089 /* DeviceBoosterView.swift in Sources */,
+				D0000000000000000000008C /* AddSmartGameSheetView.swift in Sources */,
+				D0000000000000000000008E /* GameBoosterDashboardView.swift in Sources */,
+				D00000000000000000000090 /* GameHistoryView.swift in Sources */,
+				D00000000000000000000092 /* GameLibraryView.swift in Sources */,
+				D00000000000000000000094 /* GameSessionActiveView.swift in Sources */,
+				D00000000000000000000096 /* GamingModeChecklistView.swift in Sources */,
+				D00000000000000000000098 /* ManualGameLaunchGuidanceSheet.swift in Sources */,
+				D0000000000000000000009A /* PostGameCleanSummarySheetView.swift in Sources */,
+				D0000000000000000000009C /* PreGameOptimizationModalView.swift in Sources */,
+				D0000000000000000000009E /* SmartGameCardView.swift in Sources */,
+				D000000000000000000000A0 /* SmartGameManagerView.swift in Sources */,
+				D000000000000000000000A2 /* SmartGameSettingsView.swift in Sources */,
+				D000000000000000000000A5 /* AppSplashView.swift in Sources */,
+				D000000000000000000000A7 /* OnboardingIntroView.swift in Sources */,
+				D000000000000000000000AA /* JunkCleanerView.swift in Sources */,
+				D000000000000000000000AD /* AppCloseAssistantView.swift in Sources */,
+				D000000000000000000000AF /* AppLaunchOptimizerView.swift in Sources */,
+				D000000000000000000000B1 /* AppLifecycleSettingsView.swift in Sources */,
+				D000000000000000000000B3 /* QuickAppLauncherView.swift in Sources */,
+				D000000000000000000000B6 /* PrivacySecurityCenterView.swift in Sources */,
+				D000000000000000000000B9 /* RAMCleanerView.swift in Sources */,
+				D000000000000000000000BC /* ScanResultView.swift in Sources */,
+				D000000000000000000000BE /* SmartScanView.swift in Sources */,
+				D000000000000000000000C1 /* DuplicatePhotosView.swift in Sources */,
+				D000000000000000000000C3 /* LargeMediaView.swift in Sources */,
+				D000000000000000000000C5 /* SandboxFilesManagerView.swift in Sources */,
+				D000000000000000000000C7 /* StorageManagerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -671,7 +679,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D000000000000000000000C5 /* BoosterProTests.swift in Sources */,
+				D000000000000000000000C9 /* BoosterProTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

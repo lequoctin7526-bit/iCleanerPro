@@ -25,11 +25,31 @@ final class StorageManagerViewModel: ObservableObject {
     private let storageService = StorageManagerService()
     let photoService = PhotoAnalysisService()
     private let filePickerService = FilePickerService()
+    private var hasLoadedOnce = false
+    private var sandboxLoadTask: Task<Void, Never>?
 
-    func loadInitialState() {
-        storageInfo = storageService.fetchDeviceStorageInfo()
+    func loadInitialState(force: Bool = false) {
+        // Immediate O(1) volume capacity + permission state (zero MainActor directory enumeration)
+        storageInfo = storageService.fetchLightweightVolumeInfo(knownSandboxBytes: storageInfo.appSandboxUsedBytes)
         photoPermission = photoService.currentPermissionState()
-        managedFiles = filePickerService.listManagedFiles()
+
+        guard force || !hasLoadedOnce else { return }
+        hasLoadedOnce = true
+
+        sandboxLoadTask?.cancel()
+        sandboxLoadTask = Task { [weak self] in
+            guard let self else { return }
+            let fullStorage = await self.storageService.fetchDeviceStorageInfoAsync(
+                includeSandboxSize: true,
+                forceSandboxScan: force
+            )
+            let files = await Task.detached(priority: .utility) {
+                FilePickerService().listManagedFiles()
+            }.value
+            guard !Task.isCancelled else { return }
+            self.storageInfo = fullStorage
+            self.managedFiles = files
+        }
     }
 
     func requestPhotosAccess() async {

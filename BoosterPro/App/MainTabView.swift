@@ -20,16 +20,22 @@ struct MainTabView: View {
     }
 
     @State private var selectedTab: Tab
+    /// Tracks which tabs have been visited so inactive tabs do not eagerly instantiate
+    /// heavy ViewModels or start timers during first app launch, while visited tabs preserve state.
+    @State private var activatedTabs: Set<Tab>
 
     init() {
         let launchService = AppLaunchOptimizerService.shared
         let settings = launchService.loadSettings()
+        let initial: Tab
         if settings.enableSmartResume,
            let restored = Tab(rawValue: launchService.loadRestorableState().selectedTabRawValue) {
-            _selectedTab = State(initialValue: restored)
+            initial = restored
         } else {
-            _selectedTab = State(initialValue: .dashboard)
+            initial = .dashboard
         }
+        _selectedTab = State(initialValue: initial)
+        _activatedTabs = State(initialValue: [initial])
     }
 
     var body: some View {
@@ -40,32 +46,59 @@ struct MainTabView: View {
                 }
                 .tag(Tab.dashboard)
 
-            GameBoosterDashboardView()
-                .tabItem {
-                    Label("Game Booster", systemImage: "gamecontroller.fill")
+            Group {
+                if activatedTabs.contains(.gameBooster) {
+                    GameBoosterDashboardView()
+                } else {
+                    Color.clear
                 }
-                .tag(Tab.gameBooster)
+            }
+            .tabItem {
+                Label("Game Booster", systemImage: "gamecontroller.fill")
+            }
+            .tag(Tab.gameBooster)
 
-            JunkCleanerView()
-                .tabItem {
-                    Label("Dọn rác", systemImage: "trash.slash")
+            Group {
+                if activatedTabs.contains(.junk) {
+                    JunkCleanerView()
+                } else {
+                    Color.clear
                 }
-                .tag(Tab.junk)
+            }
+            .tabItem {
+                Label("Dọn rác", systemImage: "trash.slash")
+            }
+            .tag(Tab.junk)
 
-            RAMCleanerView()
-                .tabItem {
-                    Label("RAM", systemImage: "memorychip")
+            Group {
+                if activatedTabs.contains(.ram) {
+                    RAMCleanerView()
+                } else {
+                    Color.clear
                 }
-                .tag(Tab.ram)
+            }
+            .tabItem {
+                Label("RAM", systemImage: "memorychip")
+            }
+            .tag(Tab.ram)
 
-            StorageManagerView()
-                .tabItem {
-                    Label("Dung lượng", systemImage: "externaldrive")
+            Group {
+                if activatedTabs.contains(.storage) {
+                    StorageManagerView()
+                } else {
+                    Color.clear
                 }
-                .tag(Tab.storage)
+            }
+            .tabItem {
+                Label("Dung lượng", systemImage: "externaldrive")
+            }
+            .tag(Tab.storage)
         }
         .tint(AppTheme.primaryAccent)
         .onChange(of: selectedTab) { newTab in
+            if !activatedTabs.contains(newTab) {
+                activatedTabs.insert(newTab)
+            }
             AppLaunchOptimizerService.shared.updateSelectedTab(newTab.rawValue, screenTitle: newTab.screenTitle)
         }
     }

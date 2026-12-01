@@ -41,23 +41,23 @@ final class SmartScanViewModel: ObservableObject {
         finalReport = nil
         overallProgress = 0.02
 
-        // 1. Storage
+        // 1. Storage (off MainActor via FileSystemScannerActor)
         phase = .scanningStorage
-        storageInfo = storageService.fetchDeviceStorageInfo()
+        storageInfo = await storageService.fetchDeviceStorageInfoAsync(includeSandboxSize: true, forceSandboxScan: true)
         updateStage(id: "storage", progress: 1.0, foundBytes: storageInfo.appSandboxUsedBytes, count: 1, completed: true)
         overallProgress = 0.20
 
-        // 2. Junk
+        // 2. Junk (explicit full scan requested by Smart Scan)
         phase = .scanningJunk
-        let scannedJunk = await junkService.scanSandboxJunk()
+        let scannedJunk = await junkService.scanSandboxJunk(useCache: false)
         junkItems = scannedJunk
         let junkBytes = scannedJunk.reduce(0) { $0 + $1.sizeBytes }
         updateStage(id: "junk", progress: 1.0, foundBytes: junkBytes, count: scannedJunk.count, completed: true)
         overallProgress = 0.45
 
-        // 3. Cache
+        // 3. Cache (explicit full scan off MainActor)
         phase = .scanningCache
-        let scannedCache = cacheService.auditCachePartitions()
+        let scannedCache = await cacheService.auditCachePartitionsAsync(force: true)
         cachePartitions = scannedCache
         let cleanableCacheBytes = scannedCache.filter(\.isDeletable).reduce(0) { $0 + $1.sizeBytes }
         let cleanableCacheFiles = scannedCache.filter(\.isDeletable).reduce(0) { $0 + $1.fileCount }

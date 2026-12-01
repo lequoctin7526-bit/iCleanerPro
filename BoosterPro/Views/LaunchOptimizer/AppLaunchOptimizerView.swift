@@ -199,23 +199,14 @@ struct AppLaunchOptimizerView: View {
                 )
             }
 
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Dashboard Ready Time")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.75))
-                    Text("Thời điểm dữ liệu chính trên Dashboard sẵn sàng")
-                        .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.5))
-                }
-                Spacer()
-                Text(viewModel.formatMs(viewModel.dashboardReadyMs))
-                    .font(.system(size: 15, weight: .bold, design: .monospaced))
-                    .foregroundStyle(viewModel.dashboardReadyMs != nil ? GamingTheme.neonGreen : .white.opacity(0.55))
+            VStack(spacing: 8) {
+                statusRow(label: "Dashboard First Render (Stage A)", value: viewModel.formatMs(viewModel.dashboardFirstRenderMs), accent: GamingTheme.neonCyan)
+                statusRow(label: "Lightweight Data Ready (Stage B)", value: viewModel.formatMs(viewModel.dashboardLightweightReadyMs), accent: GamingTheme.neonGreen)
+                statusRow(label: "Time to Interactive", value: viewModel.formatMs(viewModel.timeToInteractiveMs), accent: GamingTheme.neonGreen)
+                statusRow(label: "Full Cache Scan Duration", value: viewModel.formatMs(viewModel.lastFullCacheScanMs), accent: GamingTheme.neonOrange)
+                statusRow(label: "Full Junk Scan Duration", value: viewModel.formatMs(viewModel.lastFullJunkScanMs), accent: GamingTheme.neonPurple)
+                statusRow(label: "Dashboard Ready Time", value: viewModel.formatMs(viewModel.dashboardReadyMs), accent: GamingTheme.neonGreen)
             }
-            .padding(12)
-            .background(GamingTheme.cardBackgroundAlt)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .gamingCard(glowColor: GamingTheme.neonCyan.opacity(0.28), cornerRadius: 20, padding: 16)
     }
@@ -530,6 +521,11 @@ struct AppLaunchOptimizerView: View {
 
             HStack(spacing: 8) {
                 statPill(title: "Trung bình", value: viewModel.formatMs(viewModel.historyStats.averageMs), color: GamingTheme.neonCyan)
+                statPill(title: "Median", value: viewModel.formatMs(viewModel.historyStats.medianMs), color: GamingTheme.neonPurple)
+                statPill(title: "P95", value: viewModel.formatMs(viewModel.historyStats.p95Ms), color: GamingTheme.neonOrange)
+            }
+
+            HStack(spacing: 8) {
                 statPill(title: "Nhanh nhất", value: viewModel.formatMs(viewModel.historyStats.fastestMs), color: GamingTheme.neonGreen)
                 statPill(title: "Chậm nhất", value: viewModel.formatMs(viewModel.historyStats.slowestMs), color: GamingTheme.neonPink)
             }

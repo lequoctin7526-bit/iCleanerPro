@@ -91,8 +91,11 @@ struct CacheCleanerView: View {
         }
         .onAppear {
             if viewModel.partitions.isEmpty {
-                viewModel.scanCaches()
+                viewModel.scanCaches(force: false)
             }
+        }
+        .onDisappear {
+            viewModel.cancelActiveScan()
         }
     }
 
@@ -144,7 +147,7 @@ struct CacheCleanerView: View {
 
                     HStack(spacing: 8) {
                         Button {
-                            viewModel.scanCaches()
+                            viewModel.scanCaches(force: true)
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.clockwise")

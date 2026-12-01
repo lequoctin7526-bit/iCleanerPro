@@ -100,6 +100,8 @@ struct LaunchMetricRecord: Identifiable, Codable, Hashable, Sendable {
 struct LaunchHistoryStatistics: Sendable, Equatable {
     let totalCount: Int
     let averageMs: Double?
+    let medianMs: Double?
+    let p95Ms: Double?
     let fastestMs: Double?
     let slowestMs: Double?
     let coldLaunchCount: Int
@@ -109,6 +111,8 @@ struct LaunchHistoryStatistics: Sendable, Equatable {
     static let empty = LaunchHistoryStatistics(
         totalCount: 0,
         averageMs: nil,
+        medianMs: nil,
+        p95Ms: nil,
         fastestMs: nil,
         slowestMs: nil,
         coldLaunchCount: 0,

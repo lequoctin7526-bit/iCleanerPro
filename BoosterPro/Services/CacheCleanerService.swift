@@ -364,6 +364,17 @@ final class CacheCleanerService {
         scanAllCacheCategories()
     }
 
+    /// Non-blocking cache inspection routed through FileSystemScannerActor with optional short-lived cache reuse.
+    func auditCachePartitionsAsync(force: Bool = false) async -> [CachePartitionItem] {
+        let result = await FileSystemScannerActor.shared.scanCachePartitions(force: force)
+        return result.partitions
+    }
+
+    /// O(1) instant cache summary without touching FileManager recursive enumeration.
+    func lightweightCacheSummary() -> LightweightCacheSummary {
+        FileSystemScannerActor.shared.lightweightCacheSummary()
+    }
+
     // MARK: - 2. Smart Cache Cleaner Execution
 
     /// Cleans selected cache partitions with before/after verified measurement.
@@ -475,8 +486,11 @@ final class CacheCleanerService {
             }
         }
 
-        // Re-audit actual state to verify actual afterCleanable bytes
-        let updatedPartitions = scanAllCacheCategories()
+        // Invalidate shared scanner caches after cleanup so Before/After and future scans stay 100% accurate.
+        await FileSystemScannerActor.shared.invalidateAllScanCaches()
+
+        // Re-audit actual state off MainActor via FileSystemScannerActor to verify real afterCleanable bytes.
+        let updatedPartitions = await auditCachePartitionsAsync(force: true)
         let afterCleanable = updatedPartitions.filter(\.isDeletable).reduce(0) { $0 + $1.sizeBytes }
 
         let duration = max(0.05, CFAbsoluteTimeGetCurrent() - startTime)
@@ -754,8 +768,13 @@ final class CacheCleanerService {
         var total: Int64 = 0
         var count = 0
         var latestDate: Date? = nil
+        var inspected = 0
 
         for case let fileURL as URL in enumerator {
+            inspected += 1
+            if inspected % 64 == 0 && Task.isCancelled {
+                break
+            }
             guard let values = try? fileURL.resourceValues(
                 forKeys: [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileSizeKey, .contentModificationDateKey]
             ), values.isRegularFile == true else {

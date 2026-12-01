@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @StateObject private var viewModel = DashboardViewModel()
+    @ObservedObject private var autoCleanCoordinator = AutoCleanAppOpenCoordinator.shared
     @Binding var selectedTab: MainTabView.Tab
 
     @State private var showSmartScanSheet = false
@@ -15,6 +16,9 @@ struct DashboardView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 18) {
+                    if autoCleanCoordinator.isRunning || autoCleanCoordinator.statusMessage != nil {
+                        autoCleanLiveStatusBanner
+                    }
                     heroStatusCard
                     smartScanCTAButton
                     appLaunchOptimizerBanner
@@ -75,8 +79,11 @@ struct DashboardView: View {
             .refreshable {
                 await viewModel.refreshDashboard(force: true)
             }
-            .task {
-                await viewModel.refreshDashboard(force: false)
+            .onAppear {
+                viewModel.onDashboardFirstAppear()
+            }
+            .onDisappear {
+                viewModel.cancelBackgroundScans()
             }
             .sheet(isPresented: $showIntroSheet) {
                 OnboardingIntroView {
@@ -103,21 +110,80 @@ struct DashboardView: View {
         }
     }
 
+    private var autoCleanLiveStatusBanner: some View {
+        HStack(spacing: 12) {
+            if autoCleanCoordinator.isRunning {
+                ProgressView()
+                    .tint(GamingTheme.neonGreen)
+            } else {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(GamingTheme.neonGreen)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(autoCleanCoordinator.isRunning ? "Auto Clean đang chạy" : "Trạng thái Auto Clean")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.primary)
+                if let msg = autoCleanCoordinator.statusMessage {
+                    Text(msg)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Spacer()
+
+            if autoCleanCoordinator.isRunning {
+                Button("Hủy") {
+                    autoCleanCoordinator.cancelRunningAutoClean()
+                }
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AppTheme.criticalRed)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(AppTheme.criticalRed.opacity(0.14))
+                .clipShape(Capsule())
+            } else {
+                Button {
+                    autoCleanCoordinator.dismissStatusBanner()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .premiumCard(cornerRadius: 16, padding: 12)
+    }
+
     private var heroStatusCard: some View {
         VStack(spacing: 16) {
             HStack(alignment: .center, spacing: 18) {
                 CircularProgressRing(
                     progress: viewModel.optimizationScore,
                     title: "Điểm tối ưu",
-                    subtitle: viewModel.cpuMetrics.thermalStateTitle,
+                    subtitle: viewModel.hasLiveDeviceMetrics ? viewModel.cpuMetrics.thermalStateTitle : "Đang đo...",
                     lineWidth: 14,
                     size: 136
                 )
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Tình trạng thiết bị")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Text("Tình trạng thiết bị")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        if viewModel.isShowingCachedSummary {
+                            Text("ĐÃ LƯU")
+                                .font(.system(size: 8, weight: .black, design: .monospaced))
+                                .foregroundStyle(AppTheme.warningAmber)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(AppTheme.warningAmber.opacity(0.15))
+                                .clipShape(Capsule())
+                        }
+                    }
+
                     Text(viewModel.deviceStatusSummary)
                         .font(.headline.weight(.bold))
                         .fixedSize(horizontal: false, vertical: true)
@@ -127,12 +193,16 @@ struct DashboardView: View {
                     HStack(spacing: 12) {
                         miniStat(
                             label: "RAM trống/còn",
-                            value: ByteFormatterUtil.formatMemorySize(viewModel.ramSnapshot.reclaimableOrFreeBytes),
+                            value: viewModel.hasLiveDeviceMetrics
+                                ? ByteFormatterUtil.formatMemorySize(viewModel.ramSnapshot.reclaimableOrFreeBytes)
+                                : "Đang đọc...",
                             tint: AppTheme.secondaryAccent
                         )
                         miniStat(
                             label: "Cache ứng dụng",
-                            value: ByteFormatterUtil.formatFileSize(viewModel.appCacheBytes),
+                            value: viewModel.isScanningBackgroundFiles && viewModel.appCacheBytes == 0
+                                ? "Đang quét..."
+                                : ByteFormatterUtil.formatFileSize(viewModel.appCacheBytes),
                             tint: AppTheme.warningAmber
                         )
                     }
@@ -144,12 +214,18 @@ struct DashboardView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Label(
-                    "CPU App: \(String(format: "%.1f%%", viewModel.cpuMetrics.appCPUUsagePercent))",
-                    systemImage: "cpu"
-                )
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
+                if viewModel.hasLiveDeviceMetrics {
+                    Label(
+                        "CPU App: \(String(format: "%.1f%%", viewModel.cpuMetrics.appCPUUsagePercent))",
+                        systemImage: "cpu"
+                    )
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                } else {
+                    Label("Đang đo CPU...", systemImage: "cpu")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .premiumCard(cornerRadius: 22, padding: 18)
@@ -245,8 +321,12 @@ struct DashboardView: View {
                 } label: {
                     MetricCardView(
                         title: "RAM Cleaner",
-                        value: ByteFormatterUtil.formatMemorySize(viewModel.ramSnapshot.appFootprintBytes),
-                        subtitle: "Khả dụng: \(ByteFormatterUtil.formatMemorySize(viewModel.ramSnapshot.procAvailableBytes))",
+                        value: viewModel.hasLiveDeviceMetrics
+                            ? ByteFormatterUtil.formatMemorySize(viewModel.ramSnapshot.appFootprintBytes)
+                            : "Đang đo...",
+                        subtitle: viewModel.hasLiveDeviceMetrics
+                            ? "Khả dụng: \(ByteFormatterUtil.formatMemorySize(viewModel.ramSnapshot.procAvailableBytes))"
+                            : "Đang đọc bộ nhớ trực tiếp",
                         iconName: "memorychip.fill",
                         tint: AppTheme.secondaryAccent
                     )

@@ -119,7 +119,13 @@ final class AppLaunchOptimizerService: @unchecked Sendable {
     private(set) var currentWarmLaunchMs: Double?
     private(set) var currentResumeMs: Double?
     private(set) var currentFirstFrameMs: Double?
+    private(set) var currentSplashCompletionMs: Double?
+    private(set) var currentDashboardFirstRenderMs: Double?
+    private(set) var currentDashboardLightweightReadyMs: Double?
     private(set) var currentDashboardReadyMs: Double?
+    private(set) var currentTimeToInteractiveMs: Double?
+    private(set) var lastFullCacheScanMs: Double?
+    private(set) var lastFullJunkScanMs: Double?
     private(set) var currentDataInitMs: Double?
     private(set) var currentAssetLoadMs: Double?
     private(set) var sessionDetectedHangsCount: Int = 0
@@ -222,6 +228,60 @@ final class AppLaunchOptimizerService: @unchecked Sendable {
         lock.unlock()
 
         os_signpost(.event, log: signpostLog, name: "FirstFrameRendered")
+    }
+
+    /// Marks Splash completion (or instant bypass for returning users).
+    func markSplashCompleted() {
+        let now = CFAbsoluteTimeGetCurrent()
+        lock.lock()
+        guard currentSplashCompletionMs == nil else {
+            lock.unlock()
+            return
+        }
+        let start = processInitTime ?? now
+        currentSplashCompletionMs = max(0.0, (now - start) * 1000.0)
+        lock.unlock()
+        os_signpost(.event, log: signpostLog, name: "SplashCompleted")
+    }
+
+    /// Marks Stage A: Dashboard structure rendered and interactive on screen.
+    func markDashboardFirstRender() {
+        let now = CFAbsoluteTimeGetCurrent()
+        lock.lock()
+        guard currentDashboardFirstRenderMs == nil else {
+            lock.unlock()
+            return
+        }
+        let start = processInitTime ?? now
+        let elapsedMs = max(0.1, (now - start) * 1000.0)
+        currentDashboardFirstRenderMs = elapsedMs
+        currentTimeToInteractiveMs = elapsedMs
+        lock.unlock()
+        os_signpost(.event, log: signpostLog, name: "DashboardFirstRender")
+    }
+
+    /// Marks Stage B: Lightweight device metrics (thermal, battery, volume storage, RAM) ready on Dashboard.
+    func markDashboardLightweightReady() {
+        let now = CFAbsoluteTimeGetCurrent()
+        lock.lock()
+        let start = processInitTime ?? now
+        if currentDashboardLightweightReadyMs == nil {
+            currentDashboardLightweightReadyMs = max(0.1, (now - start) * 1000.0)
+        }
+        lock.unlock()
+        os_signpost(.event, log: signpostLog, name: "DashboardLightweightReady")
+    }
+
+    func recordFullCacheScanDuration(_ durationMs: Double) {
+        lock.lock()
+        lastFullCacheScanMs = max(0.0, durationMs)
+        lock.unlock()
+    }
+
+    func recordFullJunkScanDuration(_ durationMs: Double) {
+        lock.lock()
+        lastFullJunkScanMs = max(0.0, durationMs)
+        lock.unlock()
     }
 
     /// Records measured data initialization and UI resource loading timings.
@@ -429,13 +489,9 @@ final class AppLaunchOptimizerService: @unchecked Sendable {
         return settings.enableLazyLoading && settings.enableLaunchOptimization
     }
 
-    /// Recommended splash duration: shorter when Launch Optimization is enabled so Dashboard appears fast.
+    /// Recommended splash duration: ALWAYS 0.0 for returning users (no arbitrary startup timer delay!).
     var recommendedSplashDelaySeconds: TimeInterval {
-        let settings = loadSettings()
-        if settings.reduceAnimations {
-            return 0.25
-        }
-        return settings.enableLaunchOptimization ? 0.55 : 1.5
+        0.0
     }
 
     // MARK: - 4. Performance Monitoring (Main Thread Latency + MetricKit)
@@ -653,14 +709,33 @@ final class AppLaunchOptimizerService: @unchecked Sendable {
         let list = records ?? loadLaunchHistory()
         guard !list.isEmpty else { return .empty }
 
-        let durations = list.map(\.durationMs)
-        let avg = durations.reduce(0, +) / Double(durations.count)
-        let fastest = durations.min()
-        let slowest = durations.max()
+        let sortedDurations = list.map(\.durationMs).sorted()
+        let count = sortedDurations.count
+        let avg = sortedDurations.reduce(0, +) / Double(count)
+        let fastest = sortedDurations.first
+        let slowest = sortedDurations.last
+
+        let median: Double
+        if count % 2 == 1 {
+            median = sortedDurations[count / 2]
+        } else {
+            median = (sortedDurations[count / 2 - 1] + sortedDurations[count / 2]) / 2.0
+        }
+
+        // P95 reported when >= 5 real samples exist; nil otherwise so UI shows "Not enough data" honestly.
+        let p95: Double?
+        if count >= 5 {
+            let idx = min(count - 1, Int(ceil(0.95 * Double(count))) - 1)
+            p95 = sortedDurations[max(0, idx)]
+        } else {
+            p95 = nil
+        }
 
         return LaunchHistoryStatistics(
-            totalCount: list.count,
+            totalCount: count,
             averageMs: avg,
+            medianMs: median,
+            p95Ms: p95,
             fastestMs: fastest,
             slowestMs: slowest,
             coldLaunchCount: list.filter { $0.eventType == .coldLaunch }.count,

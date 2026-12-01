@@ -45,11 +45,30 @@ final class GameBoosterViewModel: ObservableObject {
     private var metricsTimer: AnyCancellable?
     private var sessionTimer: AnyCancellable?
     private let checklistStorageKey = "BoosterPro_gaming_checklist_v1"
+    private var hasLoadedInitialData = false
 
     init() {
-        self.readinessReport = boosterService.evaluateReadiness()
+        // Defer disk/service loading and timers until the user actually opens the Game Booster tab.
+        self.readinessReport = GameReadinessReport(
+            level: .optimal,
+            score: 80,
+            summary: "Đang tải trạng thái thiết bị...",
+            ramAvailableBytes: 0,
+            storageFreeBytes: 0,
+            thermalState: .nominal,
+            isLowPowerMode: false,
+            batteryLevel: -1,
+            recommendations: []
+        )
+    }
+
+    func loadInitialDataIfNeeded() {
+        guard !hasLoadedInitialData else {
+            refreshLiveMetrics()
+            return
+        }
+        hasLoadedInitialData = true
         loadInitialData()
-        startLiveMonitoring()
     }
 
     func loadInitialData() {
@@ -62,7 +81,7 @@ final class GameBoosterViewModel: ObservableObject {
 
     // MARK: - Live Monitoring
     func startLiveMonitoring() {
-        refreshLiveMetrics()
+        loadInitialDataIfNeeded()
         metricsTimer?.cancel()
         metricsTimer = Timer.publish(every: 2.0, on: .main, in: .common)
             .autoconnect()
@@ -79,7 +98,8 @@ final class GameBoosterViewModel: ObservableObject {
     func refreshLiveMetrics() {
         let ram = memoryService.captureSnapshot()
         let cpu = deviceService.collectCPUMetrics()
-        let storage = storageService.fetchDeviceStorageInfo()
+        // Lightweight O(1) volume capacity query — NEVER recursive FileManager enumeration on a 2s timer!
+        let storage = storageService.fetchLightweightVolumeInfo()
 
         self.appRamFootprint = ram.appFootprintBytes
         self.appCpuUsagePercent = cpu.appCPUUsagePercent

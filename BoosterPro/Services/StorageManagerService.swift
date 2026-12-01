@@ -4,7 +4,9 @@ import Foundation
 final class StorageManagerService {
     private let fileManager = FileManager.default
 
-    func fetchDeviceStorageInfo() -> DeviceStorageInfo {
+    /// O(1) lightweight device volume storage reading with ZERO recursive directory enumeration.
+    /// Safe for Stage B startup loading on MainActor without blocking UI frames.
+    func fetchLightweightVolumeInfo(knownSandboxBytes: Int64 = 0) -> DeviceStorageInfo {
         let homeURL = URL(fileURLWithPath: NSHomeDirectory())
 
         let resourceKeys: Set<URLResourceKey> = [
@@ -35,16 +37,48 @@ final class StorageManagerService {
             if opportunisticAvailable == 0 { opportunisticAvailable = available }
         }
 
-        let sandboxUsed = calculateDirectorySize(at: homeURL)
-
         return DeviceStorageInfo(
             totalBytes: total,
             availableBytes: available,
             importantAvailableBytes: importantAvailable,
             opportunisticAvailableBytes: opportunisticAvailable,
+            appSandboxUsedBytes: knownSandboxBytes,
+            timestamp: Date()
+        )
+    }
+
+    /// Non-blocking storage reading that delegates recursive sandbox size calculation to FileSystemScannerActor.
+    func fetchDeviceStorageInfoAsync(includeSandboxSize: Bool = true, forceSandboxScan: Bool = false) async -> DeviceStorageInfo {
+        let base = fetchLightweightVolumeInfo()
+        guard includeSandboxSize else { return base }
+        let sandboxUsed = await FileSystemScannerActor.shared.calculateSandboxSize(force: forceSandboxScan)
+        return DeviceStorageInfo(
+            totalBytes: base.totalBytes,
+            availableBytes: base.availableBytes,
+            importantAvailableBytes: base.importantAvailableBytes,
+            opportunisticAvailableBytes: base.opportunisticAvailableBytes,
             appSandboxUsedBytes: sandboxUsed,
             timestamp: Date()
         )
+    }
+
+    func fetchDeviceStorageInfo() -> DeviceStorageInfo {
+        let base = fetchLightweightVolumeInfo()
+        let homeURL = URL(fileURLWithPath: NSHomeDirectory())
+        let sandboxUsed = calculateDirectorySize(at: homeURL)
+
+        return DeviceStorageInfo(
+            totalBytes: base.totalBytes,
+            availableBytes: base.availableBytes,
+            importantAvailableBytes: base.importantAvailableBytes,
+            opportunisticAvailableBytes: base.opportunisticAvailableBytes,
+            appSandboxUsedBytes: sandboxUsed,
+            timestamp: Date()
+        )
+    }
+
+    func calculateDirectorySizeAsync(at url: URL) async -> Int64 {
+        await FileSystemScannerActor.shared.calculateDirectorySize(at: url)
     }
 
     func calculateDirectorySize(at url: URL) -> Int64 {

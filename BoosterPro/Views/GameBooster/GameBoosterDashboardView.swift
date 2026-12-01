@@ -89,6 +89,12 @@ struct GameBoosterDashboardView: View {
             } message: {
                 Text(viewModel.launchNotice ?? "")
             }
+            .onAppear {
+                viewModel.startLiveMonitoring()
+            }
+            .onDisappear {
+                viewModel.stopLiveMonitoring()
+            }
         }
         .preferredColorScheme(.dark)
     }

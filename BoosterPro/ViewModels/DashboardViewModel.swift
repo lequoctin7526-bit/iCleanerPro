@@ -1,6 +1,10 @@
 import Foundation
 import SwiftUI
 
+/// Progressive 3-stage Dashboard ViewModel:
+/// - Stage A: Immediate UI render with valid cached non-sensitive summary (never stale RAM/CPU).
+/// - Stage B: Lightweight O(1) device metrics (thermal, battery, volume capacity, RAM) after first frame.
+/// - Stage C: Background FileSystemScannerActor cache/junk/sandbox scans with cancellation & generation guards.
 @MainActor
 final class DashboardViewModel: ObservableObject {
     @Published var storageInfo: DeviceStorageInfo = .empty
@@ -9,8 +13,17 @@ final class DashboardViewModel: ObservableObject {
     @Published var appCacheBytes: Int64 = 0
     @Published var junkBytes: Int64 = 0
     @Published var optimizationScore: Double = 0.0
-    @Published var isRefreshing = false
-    @Published var lastUpdatedText = "Chưa cập nhật"
+
+    // Progressive stage flags (no full-screen blocking spinner)
+    @Published var hasRenderedStageA: Bool = false
+    @Published var hasLiveDeviceMetrics: Bool = false
+    @Published var hasLoadedStorageCapacity: Bool = false
+    @Published var isShowingCachedSummary: Bool = false
+    @Published var isScanningBackgroundFiles: Bool = false
+    @Published var isRefreshing: Bool = false
+
+    @Published var lastUpdatedText: String = "Đang khởi tạo..."
+    @Published var cachedSummaryLabel: String?
     @Published var errorMessage: String?
 
     private let storageService = StorageManagerService()
@@ -19,14 +32,26 @@ final class DashboardViewModel: ObservableObject {
     private let cacheService = CacheCleanerService()
     private let junkService = JunkCleanerService()
 
-    func refreshDashboard(force: Bool = false) async {
+    private var expensiveScanTask: Task<Void, Never>?
+    private var scanGeneration: UInt64 = 0
+    private var hasCompletedInitialAppear = false
+
+    init() {
+        // Stage A runs immediately in O(1) with ZERO recursive FileManager enumeration.
+        prepareStageAImmediateState()
+    }
+
+    // MARK: - Stage A: Immediate Dashboard Rendering (O(1), Non-Blocking)
+
+    func prepareStageAImmediateState() {
         let launchOptimizer = AppLaunchOptimizerService.shared
 
-        // Smart Resume Optimization: reuse valid cached storage/cache/junk snapshot when not forcing full rescan.
-        if !force, let cached = launchOptimizer.validCachedDashboard() {
-            let ram = memoryService.captureSnapshot()
-            let cpu = deviceService.collectCPUMetrics()
+        // Never populate stale RAM or CPU readings as current readings.
+        hasLiveDeviceMetrics = false
 
+        if let cached = launchOptimizer.loadDashboardSnapshot(),
+           cached.isValid(ttlSeconds: 3600) {
+            // Load non-sensitive storage/cache/junk summary and clearly label its saved timestamp.
             self.storageInfo = DeviceStorageInfo(
                 totalBytes: cached.totalStorageBytes,
                 availableBytes: cached.availableStorageBytes,
@@ -35,91 +60,185 @@ final class DashboardViewModel: ObservableObject {
                 appSandboxUsedBytes: cached.appSandboxUsedBytes,
                 timestamp: cached.capturedAt
             )
-            self.ramSnapshot = ram
-            self.cpuMetrics = cpu
             self.appCacheBytes = cached.appCacheBytes
             self.junkBytes = cached.junkBytes
             self.optimizationScore = cached.optimizationScore
+            self.hasLoadedStorageCapacity = cached.totalStorageBytes > 0
+            self.isShowingCachedSummary = true
 
-            let formatter = DateFormatter()
-            formatter.timeStyle = .medium
-            self.lastUpdatedText = "Tái sử dụng cache lúc \(formatter.string(from: cached.capturedAt))"
+            let timeText = Self.formatTime(cached.capturedAt)
+            self.cachedSummaryLabel = "Dữ liệu đã lưu lúc \(timeText)"
+            self.lastUpdatedText = "Dữ liệu lưu lúc \(timeText)"
+        } else {
+            // Instant non-recursive O(1) cache summary while Stage B & C run asynchronously.
+            let instant = cacheService.lightweightCacheSummary()
+            self.appCacheBytes = instant.totalInstantBytes
+            self.isShowingCachedSummary = false
+            self.cachedSummaryLabel = nil
+            self.lastUpdatedText = "Đang đọc thông số thiết bị..."
+        }
 
-            launchOptimizer.markDashboardReady(usedCachedSnapshot: true)
+        self.hasRenderedStageA = true
+    }
+
+    // MARK: - Lifecycle Entry Point (Stage A -> Stage B -> Stage C)
+
+    func onDashboardFirstAppear() {
+        AppLaunchOptimizerService.shared.markDashboardFirstRender()
+
+        guard !hasCompletedInitialAppear else {
+            // Returning to Dashboard tab: refresh lightweight live metrics only (do not re-run heavy scans).
+            loadStageBLightweightMetrics()
             return
         }
+        hasCompletedInitialAppear = true
 
-        isRefreshing = true
-        errorMessage = nil
-        defer { isRefreshing = false }
+        // Yield one runloop turn so Stage A commits its first usable frame immediately before Stage B runs.
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await Task.yield()
+            self.loadStageBLightweightMetrics()
 
-        let dataInitStart = CFAbsoluteTimeGetCurrent()
+            // Notify Auto Clean coordinator ONLY after Dashboard is visible and usable.
+            AutoCleanAppOpenCoordinator.shared.markDashboardBecameUsable()
 
-        // Capture lightweight main-actor metrics immediately so UI stays responsive
-        let cpu = deviceService.collectCPUMetrics()
+            // Trigger Stage C only if cached summary is missing or expired (avoid redundant full scan on every open).
+            let cached = AppLaunchOptimizerService.shared.validCachedDashboard()
+            if cached == nil {
+                await self.runStageCBackgroundScans(force: false)
+            } else {
+                AppLaunchOptimizerService.shared.markDashboardReady(usedCachedSnapshot: true)
+            }
+        }
+    }
+
+    // MARK: - Stage B: Lightweight Device Information (O(1), Zero Disk Recursion)
+
+    func loadStageBLightweightMetrics() {
+        let storage = storageService.fetchLightweightVolumeInfo(knownSandboxBytes: storageInfo.appSandboxUsedBytes)
         let ram = memoryService.captureSnapshot()
-        self.cpuMetrics = cpu
+        let cpu = deviceService.collectCPUMetrics()
+
+        self.storageInfo = storage
         self.ramSnapshot = ram
+        self.cpuMetrics = cpu
+        self.hasLoadedStorageCapacity = true
+        self.hasLiveDeviceMetrics = true
 
-        // Offload heavier disk/sandbox I/O off the Main Thread to prevent UI blocking during launch
-        let storageSvc = storageService
-        let cacheSvc = cacheService
-        let junkSvc = junkService
-
-        let backgroundScanTask = Task.detached(priority: .userInitiated) { () -> (DeviceStorageInfo, Int64, Int64) in
-            let storage = storageSvc.fetchDeviceStorageInfo()
-            let cachePartitions = cacheSvc.auditCachePartitions()
-            let junkItems = await junkSvc.scanSandboxJunk()
-            let cleanableCache = cachePartitions
-                .filter(\.isDeletable)
-                .reduce(Int64(0)) { $0 + $1.sizeBytes }
-            let totalJunk = junkItems.reduce(Int64(0)) { $0 + $1.sizeBytes }
-            return (storage, cleanableCache, totalJunk)
-        }
-
-        let monitorTask = Task {
-            _ = await backgroundScanTask.value
-        }
-        AppExitOptimizerService.shared.registerCancellableTask(id: "dashboard_refresh_scan", task: monitorTask)
-        let (storage, cleanableCache, totalJunk) = await backgroundScanTask.value
-        AppExitOptimizerService.shared.unregisterCancellableTask(id: "dashboard_refresh_scan")
-
-        guard !Task.isCancelled else { return }
-
-        let score = computeRealHealthScore(
+        // Recompute score using live metrics + preserved previous cache/junk totals (never erasing valid values).
+        self.optimizationScore = computeRealHealthScore(
             storage: storage,
             ram: ram,
             cpu: cpu,
-            cleanableBytes: cleanableCache + totalJunk
+            cleanableBytes: appCacheBytes + junkBytes
         )
 
-        self.storageInfo = storage
-        self.appCacheBytes = cleanableCache
-        self.junkBytes = totalJunk
-        self.optimizationScore = score
+        if !isShowingCachedSummary {
+            self.lastUpdatedText = "Cập nhật lúc \(Self.formatTime(Date()))"
+        }
 
-        let dataInitMs = max(0.1, (CFAbsoluteTimeGetCurrent() - dataInitStart) * 1000.0)
-        launchOptimizer.recordStartupBreakdown(dataInitMs: dataInitMs, assetLoadMs: 0)
+        AppLaunchOptimizerService.shared.markDashboardLightweightReady()
+    }
 
-        let now = Date()
-        launchOptimizer.saveDashboardSnapshot(
-            DashboardCachedSnapshot(
-                totalStorageBytes: storage.totalBytes,
-                availableStorageBytes: storage.availableBytes,
-                importantAvailableBytes: storage.importantAvailableBytes,
-                appSandboxUsedBytes: storage.appSandboxUsedBytes,
-                appCacheBytes: cleanableCache,
-                junkBytes: totalJunk,
-                optimizationScore: score,
-                capturedAt: now
-            )
-        )
+    // MARK: - Stage C: Deferred Background Expensive Scans (FileSystemScannerActor)
 
-        let formatter = DateFormatter()
-        formatter.timeStyle = .medium
-        self.lastUpdatedText = "Cập nhật lúc \(formatter.string(from: now))"
+    func runStageCBackgroundScans(force: Bool = false) async {
+        // Prevent simultaneous duplicate scans when a scan is already running and not explicitly forced.
+        if isScanningBackgroundFiles && !force {
+            return
+        }
 
-        launchOptimizer.markDashboardReady(usedCachedSnapshot: false)
+        // Cancel any superseded scan and advance generation token so stale results can never overwrite newer data.
+        expensiveScanTask?.cancel()
+        scanGeneration &+= 1
+        let expectedGeneration = scanGeneration
+
+        isScanningBackgroundFiles = true
+        isRefreshing = force
+
+        let startTime = CFAbsoluteTimeGetCurrent()
+        let storageSvc = storageService
+
+        let task = Task { [weak self] in
+            async let cacheResult = FileSystemScannerActor.shared.scanCachePartitions(force: force)
+            async let junkResult = FileSystemScannerActor.shared.scanSandboxJunk(force: force)
+            async let sandboxBytes = FileSystemScannerActor.shared.calculateSandboxSize(force: force)
+
+            let (cacheScan, junkScan, sandboxUsed) = await (cacheResult, junkResult, sandboxBytes)
+
+            guard !Task.isCancelled else { return }
+
+            let cleanableCache = cacheScan.partitions
+                .filter(\.isDeletable)
+                .reduce(Int64(0)) { $0 + $1.sizeBytes }
+            let totalJunk = junkScan.items.reduce(Int64(0)) { $0 + $1.sizeBytes }
+
+            await MainActor.run {
+                guard let self, self.scanGeneration == expectedGeneration, !Task.isCancelled else { return }
+
+                let updatedStorage = storageSvc.fetchLightweightVolumeInfo(knownSandboxBytes: sandboxUsed)
+                let score = self.computeRealHealthScore(
+                    storage: updatedStorage,
+                    ram: self.ramSnapshot,
+                    cpu: self.cpuMetrics,
+                    cleanableBytes: cleanableCache + totalJunk
+                )
+
+                self.storageInfo = updatedStorage
+                self.appCacheBytes = cleanableCache
+                self.junkBytes = totalJunk
+                self.optimizationScore = score
+                self.isShowingCachedSummary = false
+                self.cachedSummaryLabel = nil
+                self.isScanningBackgroundFiles = false
+                self.isRefreshing = false
+
+                let now = Date()
+                self.lastUpdatedText = "Cập nhật lúc \(Self.formatTime(now))"
+
+                let dataInitMs = max(0.1, (CFAbsoluteTimeGetCurrent() - startTime) * 1000.0)
+                let launchOptimizer = AppLaunchOptimizerService.shared
+                launchOptimizer.recordStartupBreakdown(dataInitMs: dataInitMs, assetLoadMs: 0)
+                launchOptimizer.saveDashboardSnapshot(
+                    DashboardCachedSnapshot(
+                        totalStorageBytes: updatedStorage.totalBytes,
+                        availableStorageBytes: updatedStorage.availableBytes,
+                        importantAvailableBytes: updatedStorage.importantAvailableBytes,
+                        appSandboxUsedBytes: sandboxUsed,
+                        appCacheBytes: cleanableCache,
+                        junkBytes: totalJunk,
+                        optimizationScore: score,
+                        capturedAt: now
+                    )
+                )
+                launchOptimizer.markDashboardReady(usedCachedSnapshot: cacheScan.fromCache && junkScan.fromCache)
+            }
+        }
+
+        expensiveScanTask = task
+        AppExitOptimizerService.shared.registerCancellableTask(id: "dashboard_stage_c_scan", task: task)
+        await task.value
+        AppExitOptimizerService.shared.unregisterCancellableTask(id: "dashboard_stage_c_scan")
+
+        if scanGeneration == expectedGeneration {
+            isScanningBackgroundFiles = false
+            isRefreshing = false
+        }
+    }
+
+    /// Explicit refresh triggered by pull-to-refresh or Toolbar button.
+    /// Preserves existing valid values on screen while refreshing progressively.
+    func refreshDashboard(force: Bool = false) async {
+        errorMessage = nil
+        loadStageBLightweightMetrics()
+        await runStageCBackgroundScans(force: force)
+    }
+
+    func cancelBackgroundScans() {
+        expensiveScanTask?.cancel()
+        expensiveScanTask = nil
+        isScanningBackgroundFiles = false
+        isRefreshing = false
     }
 
     /// Computes a transparent, real-metrics-backed health percentage (0.0 – 1.0).
@@ -132,19 +251,23 @@ final class DashboardViewModel: ObservableObject {
         var score = 1.0
 
         // 1. Storage pressure penalty
-        if storage.freePercentage < 0.08 {
-            score -= 0.30
-        } else if storage.freePercentage < 0.15 {
-            score -= 0.18
-        } else if storage.freePercentage < 0.25 {
-            score -= 0.08
+        if storage.totalBytes > 0 {
+            if storage.freePercentage < 0.08 {
+                score -= 0.30
+            } else if storage.freePercentage < 0.15 {
+                score -= 0.18
+            } else if storage.freePercentage < 0.25 {
+                score -= 0.08
+            }
         }
 
-        // 2. RAM pressure penalty
-        if ram.usedRatio > 0.88 {
-            score -= 0.22
-        } else if ram.usedRatio > 0.72 {
-            score -= 0.10
+        // 2. RAM pressure penalty (only when live RAM reading is available)
+        if ram.totalPhysicalBytes > 0 {
+            if ram.usedRatio > 0.88 {
+                score -= 0.22
+            } else if ram.usedRatio > 0.72 {
+                score -= 0.10
+            }
         }
 
         // 3. Thermal state penalty
@@ -165,6 +288,9 @@ final class DashboardViewModel: ObservableObject {
     }
 
     var deviceStatusSummary: String {
+        guard hasLiveDeviceMetrics || isShowingCachedSummary else {
+            return "Đang tải trạng thái thiết bị..."
+        }
         if optimizationScore >= 0.85 {
             return "Thiết bị đang hoạt động tối ưu"
         } else if optimizationScore >= 0.60 {
@@ -172,5 +298,11 @@ final class DashboardViewModel: ObservableObject {
         } else {
             return "Nên dọn dẹp và giải phóng tài nguyên"
         }
+    }
+
+    private static func formatTime(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .medium
+        return formatter.string(from: date)
     }
 }
