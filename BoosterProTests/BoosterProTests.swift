@@ -1009,8 +1009,8 @@ final class BoosterProTests: XCTestCase {
     }
 
     func testFirstTimeOnboardingStillWorks() {
-        XCTAssertGreaterThanOrEqual(IntroSlideItem.slides.count, 3)
-        XCTAssertFalse(IntroSlideItem.slides.first?.title.isEmpty ?? true)
+        XCTAssertGreaterThanOrEqual(IntroSlideItem.defaultSlides.count, 3)
+        XCTAssertFalse(IntroSlideItem.defaultSlides.first?.title.isEmpty ?? true)
         XCTAssertFalse(DeveloperInfo.appCreatedBy.isEmpty)
     }
 
